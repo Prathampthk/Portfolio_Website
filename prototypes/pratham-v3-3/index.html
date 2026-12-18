@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pratham Pathak — Computer Science at Fisk University</title>
+<meta name="description" content="Pratham Pathak’s engineering projects, work in AI test automation, and community work in Nepal and Nashville.">
+<link rel="canonical" href="https://prathampthk.com.np/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pratham Pathak — Computer Science at Fisk University">
+<meta property="og:description" content="Engineering projects, AI test automation and community work in Nepal and Nashville.">
+<meta property="og:url" content="https://prathampthk.com.np/">
+<meta property="og:image" content="https://prathampthk.com.np/pratham-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pratham Pathak’s introduction and outdoor portrait">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="site.css">
+<script defer src="interact.js"></script></head>
+<body id="top">
+<a href="#main" class="skip">Skip to content</a>
+<header>
+<div class="name"><a href="#top" aria-label="Back to top"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#ffbf42" d="M24 0l5 9 10-4-1 11 10 3-7 8 6 9-11 1-3 10-9-6-9 6-3-10-11-1 6-9-7-8 10-3L9 5l10 4Z"/><path d="M18 20v3m9-2q2-3 5 0M16 27q8 11 16 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></a><button id="names" aria-pressed="false" aria-label="Pratham Pathak, show name in Nepali"><span>Pratham Pathak</span><span lang="ne">प्रथम पाठक</span></button></div>
+<nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a><a class="resume" href="Pratham-Pathak-Resume.pdf" download>Resume <span aria-hidden="true">↓</span></a></nav>
+</header>
+<main id="main">
+<section class="intro">
+<div>
+<div class="hello" lang="ne">नमस्ते</div><h1>Hi, I’m <em>Pratham.</em></h1>
+<p>I study computer science at Fisk University in Nashville. I build backend systems and tools for testing AI.</p>
+<div class="actions"><a class="primary" href="#work">See my work <span aria-hidden="true">↓</span></a><a href="mailto:prathampthk13@gmail.com">Email me</a></div>
+</div>
+<figure>
+<img src="pratham.jpg" width="800" height="800" alt="Pratham Pathak outdoors in a gray hoodie on a sunny day">
+<button class="launch" aria-label="Follow my journey from Manigram to Nashville" type="button" aria-haspopup="dialog"><svg class="flight" viewBox="0 0 300 155" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+<path stroke-width="3.5" stroke-dasharray="7 9" d="M4 135C47 151 131 111 117 82C103 53 65 94 99 114S190 101 225 54"/>
+<g stroke-width="4" fill="var(--bg)"><path d="M193 31 288 7 250 87 232 53Z"/><path d="M232 53 288 7 220 46 212 72 232 53Z"/><path d="M212 72 228 51"/></g></svg><span>Follow my journey <span aria-hidden="true">→</span></span></button></figure></section>
+<section id="work"><h2>Selected work</h2><div class="projects"><article><button class="try" data-i="0" aria-haspopup="dialog" aria-label="StreamForge simulation: Try the queue"><img src="p0.webp" alt="" width="570" height="316"></button>
+<h3><a target="_blank" rel="noopener" href="https://github.com/Prathampthk/StreamForge">StreamForge <span aria-hidden="true">↗</span></a></h3><small>Go · Kafka · ClickHouse</small><p>I built a pipeline that turns a stream of events into minute-by-minute metrics.</p>
+<button class="action" data-i="0" aria-haspopup="dialog">Try the queue</button><details><summary>10,335 Kafka acknowledgments/sec</summary><p>In a 15-minute local test, Kafka acknowledged 10,335 events per second. That measures intake alone. Query latency and freshness missed their targets. Recomputing aggregates over the growing dataset hit memory limits during refresh. <a href="https://github.com/Prathampthk/StreamForge/blob/main/docs/benchmark-report.md">View report</a></p></details></article><article><button class="try" data-i="1" aria-haspopup="dialog" aria-label="AgentEval simulation: Compare workers"><img src="p1.webp" alt="" width="570" height="316"></button>
+<h3><a target="_blank" rel="noopener" href="https://github.com/Prathampthk/AgentEval">AgentEval <span aria-hidden="true">↗</span></a></h3><small>Python · PostgreSQL · asyncio</small><p>AgentEval runs AI evaluations in parallel and flags changes between runs.</p>
+<button class="action" data-i="1" aria-haspopup="dialog">Compare workers</button><details><summary>3.09× speedup in a simulation</summary><p>I ran 1,000 jobs three times per setting with a simulated provider and a real PostgreSQL queue. Raising the concurrency limit from 1 to 16 cut the average time from 40.40 to 13.07 seconds. At most five jobs overlapped. Live provider speeds can differ. <a href="https://github.com/Prathampthk/AgentEval/blob/main/docs/BENCHMARK_REPORT.md">View report</a></p></details></article><article><button class="try" data-i="2" aria-haspopup="dialog" aria-label="EvalForge simulation: Rerank results"><img src="p2.webp" alt="" width="570" height="316"></button>
+<h3><a target="_blank" rel="noopener" href="https://github.com/Prathampthk/evalforge-ml">EvalForge <span aria-hidden="true">↗</span></a></h3><small>Python · PyTorch · FAISS</small><p>I tested whether reranking search results helps people find relevant research papers.</p>
+<button class="action" data-i="2" aria-haspopup="dialog">Rerank results</button><details><summary>Recall@10 up 7.38 percentage points</summary><p>On the same 300 SciFact test queries, a trained pairwise ranker reordered the top 50 TF-IDF candidates. Recall@10 rose from 73.19% to 80.57%. <a href="https://github.com/Prathampthk/evalforge-ml/blob/main/docs/phase-2-results.md">View report</a></p></details></article></div></section>
+<section class="experience"><h2>Experience</h2>
+<div class="line"><div><h3>Broadcast Music, Inc.</h3><small>AI Test Automation Intern<br>June – July 2026</small></div><p>I built tools that generated Playwright tests and cut manual test authoring by about 70%. I also automated test setup and Azure DevOps workflows.</p></div>
+<div class="line"><div><h3>AWS Cloud Development Kit</h3><small>Open source</small></div><p>I have two open pull requests. One <a href="https://github.com/aws/aws-cdk/pull/40120">fixes how EC2 flow log options are named</a>. The other <a href="https://github.com/aws/aws-cdk/pull/40119">clarifies S3 retention settings</a>.</p></div>
+<div class="line"><div><h3>Nepalex</h3><small>Frontend Intern<br>April 2023 – March 2024</small></div><p>I built and deployed a responsive React app and cut page load times by 25%.</p></div>
+</section>
+<section id="about"><h2>Community</h2>
+<div class="story"><img src="school.webp" width="768" height="518" loading="lazy" alt="Illustration of a school computer lab overlooking green hills"><div><h3>Reinstalling Hope</h3><small>Program Coordinator<br>July 2022 – May 2024</small>
+<p>I coordinated 13 volunteers and helped set up computer labs at six rural schools across Nepal.</p><p>I taught English and computer skills, including how to search the web, make presentations and write simple programs in C.</p></div></div>
+<div class="story"><img src="pen.webp" width="768" height="518" loading="lazy" alt="Illustration of a fountain pen resting on a handwritten exam paper"><div><h3>Seven years as an exam scribe</h3><p>Throughout middle and high school, I volunteered as a scribe for a visually impaired student. During timed exams, I wrote down the answers they dictated.</p></div></div>
+<div class="line"><h3>At Fisk</h3><p>As a Sullivan Scholar, I volunteer in the local community. I’m also Secretary of the Nepali Student Association at Fisk.</p></div>
+</section>
+<section class="personal"><div><h2>Beyond code</h2><p>I listen to music, watch anime and read poetry. When I get the chance, I travel.</p></div><img loading="lazy" width="1536" height="500" src="desk.webp" alt="Painted headphones, an open book, postcards and a strip of film"></section>
+</main>
+<div class="weave" aria-hidden="true"></div><footer id="contact"><div><h2>Get in touch</h2><a href="mailto:prathampthk13@gmail.com">prathampthk13@gmail.com</a></div><nav aria-label="Social links"><a href="https://github.com/Prathampthk">GitHub</a><a href="https://www.linkedin.com/in/prathampthk/">LinkedIn</a><a href="#top">Back to top ↑</a></nav></footer>
+<dialog id="journey" aria-label="Manigram to Nashville">
+<button class="close" aria-label="Close journey" autofocus>×</button>
+<div class="landscape" aria-hidden="true">
+</div>
+<div class="caption"><div aria-live="polite" aria-atomic="true"><small id="progress"></small><h2></h2><p></p></div><div class="buttons"><button id="prev">← Back</button><button class="primary" id="next">Next →</button></div></div>
+</dialog>
+<dialog id="simulation" aria-labelledby="project"><button class="close" aria-label="Close simulation" autofocus>×</button>
+<h2 id="project"></h2><p id="explain"></p><div class="board" aria-hidden="true"></div>
+<p id="result" role="status" aria-atomic="true"></p><div class="buttons"><button id="run" class="primary"></button><button id="change"></button><button id="reset">Reset</button></div>
+<small>Sample data only. Measured results appear below the demo link.</small></dialog></body></html>
