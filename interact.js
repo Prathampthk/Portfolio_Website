@@ -249,20 +249,126 @@ document.addEventListener('visibilitychange',scheduleClocks)
 scheduleClocks()
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 const sim=$('#simulation'),board=$('.board'),run=$('#run'),change=$('#change'),reset=$('#reset')
-let project,opener,turn,ranked
+let project,opener,turn
 const prompts=[
  'One clerk sorts one letter per turn. Try adding a second clerk.',
  'Each teacher marks one paper per turn. How much sooner can three teachers finish the same six papers?',
  'Which paper answers your question, even if the title uses different words?'
 ]
-const lesson=$('#lesson'),library=$('#library'),question=$('#question')
-
-const searches=[
- {titles:['Choosing paint colors','Identifying trees by their leaves','Chlorophyll in autumn'],best:2,why:'As chlorophyll breaks down, yellow and orange pigments become visible.'},
- {titles:['Repairing a phone screen','Background apps and battery use','A history of mobile phones'],best:1,why:'Apps can use power even when the screen is off.'},
- {titles:['Building a garden birdhouse','Identifying songbirds','Magnetic navigation in animals'],best:2,why:'Some birds use Earth’s magnetic field to navigate.'}
-]
-question.onchange=()=>{ranked=false;display()}
+const lesson=$('#lesson')
+const library=$('#library')
+const openLibrary=(()=>{
+ const searches=[
+  {
+   question:'How do birds find their way home?',
+   titles:['Building homes for birds','Birds of North America',"How animals navigate using Earth's magnetic field"],
+   order:[2,0,1],best:2,
+   why:'The best answer was already here. It was just buried in the results.'
+  },{
+   question:'Why do leaves change color in autumn?',
+   titles:['How chlorophyll breaks down in autumn','Identifying leaves by shape','A guide to mixing colors'],
+   order:[0,1,2],best:0,
+   why:'The best result was already first.'
+  },{
+   question:'How do I replace a cracked phone screen?',
+   titles:['A step-by-step guide to replacing broken phone screens','How touchscreens work','Choosing a screen protector'],
+   order:[1,0,2],best:0,
+   why:"The new ranking moved the useful answer down. That's why I test search systems before trusting them."
+  }
+ ]
+ const catalog=$('#catalog'),slip=$('#request-slip'),insight=$('#insight')
+ const search=$('#search-meaning'),next=$('#next-search'),replay=$('#replay-search')
+ let index=0,moving=false,animations=[]
+ function setOrder(cards){
+  cards.forEach((card,i)=>{
+   card.querySelector('b').textContent=String(i+1).padStart(2,'0')
+   catalog.append(card)
+  })
+ }
+ function original(i,focus=true){
+  index=i
+  const item=searches[i]
+  slip.textContent=item.question
+  catalog.replaceChildren()
+  setOrder(item.titles.map(title=>{
+   const li=document.createElement('li')
+   const rank=document.createElement('b'),name=document.createElement('span')
+   rank.setAttribute('aria-hidden','true')
+   name.textContent=title
+   li.append(rank,name)
+   return li
+  }))
+  insight.textContent='Example '+(i+1)+' of 3 · Original order'
+  search.hidden=false
+  next.hidden=replay.hidden=true
+  search.setAttribute('aria-describedby','request-slip')
+  if(focus){search.focus({preventScroll:true});sim.scrollTop=0}
+ }
+ function reveal(){
+  if(!moving)return
+  moving=false
+  animations=[]
+  const item=searches[index],best=catalog.children[item.order.indexOf(item.best)]
+  best.classList.add('useful')
+  best.setAttribute('aria-label','Relevant result: '+best.querySelector('span').textContent)
+  insight.textContent=item.why
+  next.setAttribute('aria-describedby','insight')
+  const returnFocus=document.activeElement===search||document.activeElement===document.body
+  search.hidden=true
+  next.hidden=replay.hidden=false
+  if(returnFocus){
+   next.focus({preventScroll:true})
+   next.scrollIntoView({block:'nearest'})
+  }
+ }
+ function finishMotion(){
+  for(const a of animations)a.finish()
+ }
+ search.onclick=()=>{
+  if(moving||search.hidden)return
+  moving=true
+  const cards=[...catalog.children],order=searches[index].order
+  // Layout coordinates exclude the rotations on the paper. Reorder the same
+  // nodes for screen readers, then animate from their old desk positions.
+  const before=cards.map(card=>[card.offsetLeft,card.offsetTop,getComputedStyle(card).rotate])
+  setOrder(order.map(id=>cards[id]))
+  if(!reduced.matches)order.forEach((id,rank)=>{
+   const card=cards[id],dx=before[id][0]-card.offsetLeft,dy=before[id][1]-card.offsetTop
+   if(!dx&&!dy)return
+   const lift=rank<id
+   const start={translate:dx+'px '+dy+'px',rotate:before[id][2]}
+   const end={translate:'0px 0px',rotate:getComputedStyle(card).rotate}
+   const frames=lift?[
+    {...start,scale:1,zIndex:2},
+    {translate:(dx*.89+(dy?6:0))+'px '+(dy*.89-14)+'px',scale:1.035,zIndex:2,offset:.22},
+    {translate:(dx*.13+(dy?8:0))+'px '+(dy*.13-12)+'px',scale:1.025,zIndex:2,offset:.76},
+    {...end,scale:1,zIndex:2}
+   ]:[start,end]
+   animations.push(card.animate(frames,{duration:760,easing:'cubic-bezier(.32,0,.25,1)'}))
+  })
+  if(!animations.length)return reveal()
+  Promise.all(animations.map(a=>a.finished)).then(reveal,()=>{})
+ }
+ reduced.addEventListener('change',()=>{if(reduced.matches)finishMotion()})
+ sim.addEventListener('close',()=>{
+  moving=false
+  animations.forEach(a=>a.cancel())
+  animations=[]
+  sim.classList.remove('reading')
+  library.hidden=true
+ })
+ next.onclick=()=>original((index+1)%searches.length)
+ replay.onclick=()=>original(index)
+ return ()=>{
+  classroom.hidden=true
+  sim.classList.remove('exam')
+  library.hidden=false
+  library.querySelector('details').open=false
+  sim.classList.add('reading')
+  sim.setAttribute('aria-labelledby','library-title')
+  original(0,false)
+ }
+})()
 // The questions are illustrative pairs, separate from the measured workload.
 const classroom=$('#classroom'),chalk=$('#chalkboard'),choices=$('#choices')
 const finding=$('#finding'),actions=$('#exam-actions'),nextPaper=$('#next-paper')
@@ -348,18 +454,6 @@ nextPaper.onclick=()=>{
  }
 }
 $('#repeat').onclick=lesson.onclick=()=>showClassroom(0)
-function searchView(){
- const {titles,best,why}=searches[question.selectedIndex]
- const ids=[0,1,2]
- if(ranked)ids.unshift(...ids.splice(best,1))
- const html=ids.map((id,i)=>{
-  const match=ranked&&id===best
-  return '<div class="paper'+(match?' relevant':'')+'" data-token="'+id+'"><b>'+(i+1)+'</b><i style="--pos:'+['20%','48%','85%'][id]+'"></i><span>'+titles[id]+(match?'<strong>Best match</strong>':'')+'</span></div>'
- }).join('')
- run.textContent=ranked?'Show original order':'Find a better match'
- const text=ranked?why+' Moving the paper from #'+(best+1)+' to #1 is called reranking.':'The librarian starts with matching words.'
- return {html,text}
-}
 // A dispatch is one half-turn. Each worker receives at most one of the six jobs.
 let auto=false,inFlight=false,clock
 function stopRun(){clearTimeout(clock);auto=false}
@@ -566,10 +660,6 @@ function display(){
   run.textContent=auto?'Pause':turn===6?'Replay':inFlight||turn?'Resume':'Run comparison'
   change.textContent=inFlight?'Finish turn':'Step'
   change.disabled=auto||turn===6
- }else{
-  const view=searchView()
-  html=view.html
-  text=view.text
  }
  reset.disabled=!turn&&!inFlight
  if($('#result').textContent!==text)$('#result').textContent=text
@@ -587,23 +677,17 @@ function display(){
 }
 function fresh(){
  lesson.hidden=project!==1
- library.hidden=project!==2
- question.selectedIndex=0
  $('#explain').textContent=prompts[project]
  board.setAttribute('aria-hidden','false')
  board.removeAttribute('aria-label')
  board.removeAttribute('role')
  stopRun();inFlight=false
- turn=0;ranked=false
+ turn=0
  change.hidden=project===2;reset.hidden=project===2
  display()
 }
 change.onclick=step
-run.onclick=()=>{
- if(project===1)return toggle()
- if(project===2)ranked=!ranked
- display()
-}
+run.onclick=toggle
 reset.onclick=()=>{fresh();run.focus()}
 sim.onclose=()=>{stopRun();opener.focus({preventScroll:true})}
 document.querySelectorAll('[data-i]').forEach(button=>button.onclick=()=>{
@@ -614,20 +698,16 @@ document.querySelectorAll('[data-i]').forEach(button=>button.onclick=()=>{
  $('#explain').textContent=prompts[project]
  board.className='board demo'+project
  if(project===1)showClassroom(0,false)
- else{
-  classroom.hidden=true
-  sim.classList.remove('exam')
-  sim.setAttribute('aria-labelledby','project')
-  fresh()
- }
+ else openLibrary()
  sim.showModal()
  sim.scrollTop=0
 })
 for(const dialog of [trip,sim])dialog.addEventListener('keydown',e=>{
  if(e.key!=='Tab')return
- if(dialog===sim&&sim.classList.contains('exam')){
+ if(dialog===sim&&(sim.classList.contains('exam')||sim.classList.contains('reading'))){
+  const content=library.hidden?classroom:library
   const first=sim.querySelector('.close')
-  const last=classroom.querySelector('details').open?classroom.querySelector('a:last-child'):classroom.querySelector('summary')
+  const last=content.querySelector('details').open?content.querySelector('a:last-child'):content.querySelector('summary')
   if(e.shiftKey&&document.activeElement===first||!e.shiftKey&&document.activeElement===last){
    e.preventDefault()
    ;(e.shiftKey?last:first).focus()

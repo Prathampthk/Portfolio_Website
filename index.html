@@ -149,7 +149,33 @@
 <h2 id="project"></h2>
 <button id="lesson" hidden></button>
 <p id="explain"></p>
-<label id="library" hidden>Ask the librarian
-<select id="question"><option>Why do leaves change color?</option><option>Why does my phone die so quickly?</option><option>How do birds find their way home?</option></select></label><div class="board" aria-hidden="true"></div>
+<section id="library" hidden>
+<div class="exam-copy">
+<span class="exam-label">EvalForge</span>
+<h2 id="library-title">The answer is in here.</h2>
+<p class="library-intro">Sometimes the best answer is buried in the results.</p>
+</div>
+<div class="reading-room">
+<p id="request-slip"></p>
+<ol id="catalog" aria-labelledby="request-slip"></ol>
+</div>
+<div class="exam-copy">
+<p id="insight" role="status" aria-atomic="true"></p>
+<div class="exam-row">
+<button class="primary" id="search-meaning">Search by meaning →</button>
+<button id="next-search" class="primary" hidden>Next search →</button>
+<button id="replay-search" hidden>Replay</button>
+</div>
+<details>
+<summary>How EvalForge works</summary>
+<p>These three searches are illustrations with fixed results. No model runs in this demo. The red underline marks the paper that answers the question, even when it moves down.</p>
+<p><b>Retrieval</b> finds a shortlist of papers. In this experiment, TF-IDF gave more weight to matching words that were rare in the collection.</p>
+<p><b>Reranking</b> takes a second look at that shortlist. I trained a model using pairs of papers to learn which one better answered a question. It reordered the first 50 matches.</p>
+<p><b>Recall@10</b> asks how many of the relevant papers made it into the first ten results. On 300 held-out SciFact queries, average Recall@10 rose from 73.19% to 80.57%, a gain of 7.38 percentage points. Individual searches can still get worse.</p>
+<p><a href="https://github.com/Prathampthk/evalforge-ml">Source code ↗</a> · <a href="https://github.com/Prathampthk/evalforge-ml/blob/main/docs/phase-2-results.md">Research results ↗</a></p>
+</details>
+</div>
+</section>
+<div class="board" aria-hidden="true"></div>
 <p id="result" role="status" aria-atomic="true"></p><div class="buttons"><button id="run" class="primary"></button><button id="change"></button><button id="reset">Reset</button></div>
 <small>Sample data. See the project results for measurements.</small></dialog></body></html>
