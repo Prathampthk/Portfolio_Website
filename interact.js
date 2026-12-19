@@ -249,7 +249,7 @@ document.addEventListener('visibilitychange',scheduleClocks)
 scheduleClocks()
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 const sim=$('#simulation'),board=$('.board'),run=$('#run'),change=$('#change'),reset=$('#reset')
-let project,opener,workers,total,done,turn,ranked
+let project,opener,turn,ranked
 const prompts=[
  'One clerk sorts one letter per turn. Try adding a second clerk.',
  'Each teacher marks one paper per turn. How much sooner can three teachers finish the same six papers?',
@@ -303,67 +303,178 @@ function toggle(){
  if(auto){stopRun();display();return}
  auto=true;step()
 }
-// A separate, turn-based sample. IDs [0, done) are stored, [done, total) wait.
-const mode=$('#traffic'),outage=$('#outage'),intake=$('#intake'),reserve=$('#reserve'),crash=$('#crash')
-let traffic=null
-const incoming=()=>traffic.paused?0:2
-const capacity=()=>2-Number(traffic.stopped)+Number(traffic.extra)
-const drained=()=>traffic.paused&&total===done
-function advance(){
- if(!traffic||drained())return
- total+=incoming()
- done+=Math.min(total-done,capacity())
- turn++
- if(drained()){
-  stopRun()
-  if(document.activeElement===change)run.focus()
+// The post office has its own turn clock, independent of AgentEval.
+const openOffice=(()=>{
+ const dialog=$('#office'),scene=$('.counter'),letters=$('.letters')
+ const sort=$('#sort'),staff=$('#staff'),arrivals=$('#arrivals'),extra=$('#extra'),step=$('#post-step')
+ const stamps=[...scene.querySelectorAll('.stamp')]
+ let opener,busy,second,relief,accepting,running,received,sorted,turns,timer,motion=[]
+ const desks=()=>[0,...(second?[1]:[]),...(relief?[2]:[])]
+ const rate=()=>accepting?2:0
+ const complete=()=>!accepting&&received===sorted&&received>0
+ const pileLimit=12
+ const duration=1100,stagger=65,contact=.51
+ let clerksUsed=0
+ function position(out,i){
+  const j=Math.min(i,pileLimit-1)
+  return {left:(out?86.7:13.1)+[0,.85,-.8,.5,-.58][j%5]+'%',top:78.3-j*1.42+'%',
+   transform:'translate(-50%,-50%) rotate('+[0,4,-5,3,-3,5][j%6]+'deg) scaleY(.57)'}
  }
- display()
- if(auto)clock=setTimeout(advance,1250)
-}
-function trafficView(line,tokens){
- const waiting=total-done,rate=incoming(),limit=capacity()
- const stations=['<b>Clerk 1</b>',traffic.stopped?'<b class="stopped">2 · Stopped</b>':'<b>Clerk 2</b>']
- if(traffic.extra)stations.push('<b>Clerk 3</b>')
- // Bound the drawing, never the counts. Keep IDs stable across both lanes.
- const count=n=>n+(n>12?' (12 shown)':'')
- const html=line('Waiting · '+count(waiting),tokens(done,Math.min(done+12,total),'mail'))+
-  '<div class="river">'+stations.join('')+'</div>'+
-  line('Sorted · '+count(done),tokens(Math.max(0,done-12),done,'mail saved'))
- $('#explain').textContent=total+' letters received. Each turn, '+rate+' arrive and clerks can sort '+limit+'.'
- board.setAttribute('role','img')
- board.setAttribute('aria-label',waiting+' waiting, '+done+' sorted. '+(traffic.stopped?'Clerk 2 stopped.':'All clerks working.'))
- run.textContent=auto?'Pause':drained()?'Replay':turn?'Resume':'Run'
- change.textContent='Step'
- change.disabled=auto||drained()
- outage.textContent=traffic.stopped?'Restart consumer':'Stop a consumer'
- intake.textContent=traffic.paused?'Resume arrivals':'Pause arrivals'
- reserve.textContent=traffic.extra?'Remove clerk':'Add clerk'
- let message
- if(drained())message='Every letter is sorted. The queue is empty.'
- else if(rate>limit)message='The queue grows by one envelope per turn.'
- else if(!waiting)message='The clerks can keep up with new mail.'
- else if(!rate)message='With no new mail, the clerks can catch up.'
- else if(rate===limit)message=traffic.stopped?'Restart the stopped clerk to shrink the pile.':'The pile stays the same size. Pause arrivals or add a clerk.'
- else message='The extra clerk shrinks the pile by one letter per turn.'
- return {html,message}
-}
-mode.onclick=()=>{
- fresh(!traffic)
- run.focus()
-}
-for(const [button,key] of [[outage,'stopped'],[intake,'paused'],[reserve,'extra']]){
- button.onclick=()=>{
-  traffic[key]=!traffic[key]
-  display()
+ function letter(out,i){
+  const el=document.createElement('i')
+  el.className=out?'envelope sealed':'envelope'
+  Object.assign(el.style,position(out,i))
+  letters.append(el)
+  return el
  }
-}
-crash.onclick=()=>{
- const retry=$('#retry')
- retry.hidden=!retry.hidden
- crash.setAttribute('aria-expanded',String(!retry.hidden))
- if(!retry.hidden)retry.scrollIntoView({block:'nearest'})
-}
+ function piles(waiting){
+  letters.replaceChildren()
+  for(let i=0;i<Math.min(pileLimit,waiting);i++)letter(false,i)
+  for(let i=0;i<Math.min(pileLimit,sorted);i++)letter(true,i)
+ }
+ function render(){
+  const n=desks().length,waiting=received-sorted,end=complete()
+  scene.classList.toggle('paired',second)
+  scene.classList.toggle('full',relief)
+  stamps.forEach((el,i)=>el.hidden=!desks().includes(i))
+  $('#waiting').textContent=waiting+' waiting'
+  $('#sorted').textContent=sorted+' sorted'
+  const turnCount=turns+(turns===1?' turn':' turns')
+  const team=clerksUsed+(clerksUsed===1?' clerk':' clerks')
+  const finished=end&&!busy
+  dialog.classList.toggle('finished',finished)
+  $('#pace').textContent=finished?team+' · '+turnCount:busy?rate()+' in · up to '+n+' out':turnCount
+  let story
+  if(finished){
+   story=clerksUsed===2?'Sorting two letters at the same time is called parallel processing.':'All six letters are sorted, one at a time.'
+  }else if(end){
+   story='The tray is clear. All '+sorted+' letters sorted in '+turnCount+'.'
+  }else if(!busy){
+   if(waiting===1)story='Just one letter left for the final turn.'
+   else if(second)story=waiting===2?'Both clerks can finish together this turn.':'Two clerks can finish the pile in '+Math.ceil(waiting/2)+' turns.'
+   else story=turns?waiting+' letters left. One clerk can sort one each turn.':'Six letters just arrived. How quickly can you get them sorted?'
+  }else if(!accepting){
+   const left=Math.ceil(waiting/n)
+   story=!waiting?'Arrivals are paused. No letters have come in yet.':'No new mail. The pile will clear in '+left+(left===1?' turn.':' turns.')
+  }else if(n===1)story='Two arrive and one gets sorted. The pile grows by one each turn.'
+  else if(n===3)story=waiting?'The extra clerk clears one waiting letter each turn.':'All caught up. There’s room for one more letter each turn.'
+  else if(waiting)story='Two arrive and two get sorted. The pile stays at '+waiting+'.'
+  else story=turns?'The clerks are keeping up. No letters are waiting.':'Two letters arrive each turn, one for each clerk.'
+  if($('#story').textContent!==story)$('#story').textContent=story
+  sort.textContent=end?'Replay →':!busy?'Sort mail →':running?'Pause':turns?'Resume →':'Start shift →'
+  if(end&&[staff,step,extra,arrivals].includes(document.activeElement))sort.focus()
+  staff.hidden=end
+  staff.textContent=busy?(second?'Stop a clerk':'Restart clerk'):(second?'Remove clerk':'Add a clerk')
+  $('#busy-tools').hidden=!busy||end
+  step.hidden=running
+  step.disabled=sort.disabled=!end&&!accepting&&!waiting
+  arrivals.textContent=accepting?'Pause arrivals':'Resume arrivals'
+  if(!relief&&(!second||!waiting)&&document.activeElement===extra)staff.focus()
+  extra.hidden=!relief&&(!second||!waiting)
+  extra.textContent=relief?'Send clerk back':'Add a third clerk'
+  $('#shift').textContent=busy?'← Back to six letters':'Try a busier day →'
+ }
+ function settle(){
+  clearTimeout(timer)
+  motion.forEach(a=>a.cancel())
+  motion=[]
+  piles(received-sorted)
+  render()
+ }
+ function reset(live){
+  busy=second=accepting=live
+  relief=running=false
+  received=busy?0:6
+  clerksUsed=turns=sorted=0
+  settle()
+ }
+ function animate(el,frames,delay=0){
+  motion.push(el.animate(frames,{duration,delay,fill:'both',easing:'linear'}))
+ }
+ function dispatch(id,i,waiting){
+  const x=[37,62,77][id],y=id===2?85:80
+  const mail=letter(false,waiting-i-1)
+  const at=(left,top,angle,scale)=>({left:left+'%',top:top+'%',transform:'translate(-50%,-50%) rotate('+angle+'deg) scaleY('+scale+')'})
+  const desk=at(x,y,0,.66),delay=i*stagger
+  // One continuous glide on each side of a brief, stationary stamp contact.
+  const start=position(false,waiting-i-1),end=position(true,sorted+i)
+  animate(mail,[
+   {left:start.left,offset:0,easing:'cubic-bezier(.36,0,.26,1)'},
+   {left:desk.left,offset:.39},{left:desk.left,offset:.64,easing:'cubic-bezier(.4,0,.26,1)'},
+   {left:end.left,offset:1}
+  ],delay)
+  const lift=at(x,63-i*3,-8+i*5,.87),slide=at(x,Math.min(73,parseFloat(end.top)-3),4-i*3,.7)
+  const pose=(p,offset,easing)=>({top:p.top,transform:p.transform,offset,easing})
+  animate(mail,[pose(start,0,'ease-out'),pose(lift,.155,'ease-in-out'),
+   pose(desk,.39,'linear'),pose(desk,.64,'ease-out'),
+   pose(slide,.83,'ease-in-out'),pose(end,1,'linear')],delay)
+  const ink=document.createElement('span')
+  mail.append(ink)
+  animate(ink,[{opacity:0,offset:0},{opacity:0,offset:contact},{opacity:1,offset:contact+.012}],delay)
+  const rest={left:x-5+'%',top:'72%'},press={left:x+'%',top:y+'%'}
+  animate(stamps[id],[{...rest,offset:0},{...rest,offset:.2,easing:'ease-out'},
+   {left:x+'%',top:'63%',offset:.405,easing:'ease-in'},
+   {...press,offset:contact},{...press,offset:.57,easing:'ease-out'},
+   {left:x+'%',top:'66%',offset:.675,easing:'ease-in-out'},{...rest,offset:.86},{...rest,offset:1}],delay)
+ }
+ function advance(){
+  if(complete()||motion.length||(!accepting&&received===sorted))return
+  const waiting=received-sorted+rate()
+  const active=desks().slice(0,waiting)
+  piles(waiting-active.length)
+  if(!reduced.matches)active.forEach((id,i)=>dispatch(id,i,waiting))
+  // Each turn commits once. Cancelling a visual transition never repeats a delivery.
+  received+=rate()
+  clerksUsed=Math.max(clerksUsed,active.length)
+  sorted+=active.length
+  turns++
+  if(complete())running=false
+  const finish=()=>{
+   settle()
+   if(running)timer=setTimeout(advance,reduced.matches?1450:370)
+  }
+  if(motion.length)timer=setTimeout(finish,duration+stagger*(active.length-1))
+  else finish()
+ }
+ sort.onclick=()=>{
+  if(complete()&&motion.length)return
+  if(complete()){reset(busy);if(!busy)return}
+  if(!busy)return advance()
+  running=!running
+  settle()
+  if(running)advance()
+ }
+ step.onclick=()=>{if(!running&&!motion.length){advance();if(complete())sort.focus()}}
+ function adjust(update){
+  update()
+  settle()
+  if(running)timer=setTimeout(advance,420)
+ }
+ staff.onclick=()=>adjust(()=>{second=!second})
+ arrivals.onclick=()=>adjust(()=>{accepting=!accepting;if(!accepting&&received===0)running=false;if(complete()){running=false;sort.focus()}})
+ extra.onclick=()=>adjust(()=>{relief=!relief;if(!relief&&(!second||received===sorted))staff.focus()})
+ $('#rewind').onclick=()=>{reset(busy);sort.focus()}
+ $('#shift').onclick=()=>{reset(!busy);sort.focus()}
+ dialog.onkeydown=e=>{
+  if(e.key!=='Tab')return
+  const first=dialog.querySelector('.close')
+  const last=dialog.querySelector('details').open?dialog.querySelector('a:last-child'):dialog.querySelector('summary')
+  if(e.shiftKey&&document.activeElement===first||!e.shiftKey&&document.activeElement===last){
+   e.preventDefault()
+   ;(e.shiftKey?last:first).focus()
+  }
+ }
+ dialog.onclose=()=>{running=false;settle();opener.focus({preventScroll:true})}
+ reduced.addEventListener('change',()=>{if(dialog.open&&reduced.matches)adjust(()=>{})})
+ return button=>{
+  opener=button
+  dialog.querySelector('details').open=false
+  reset(false)
+  dialog.showModal()
+  dialog.scrollTop=0
+ }
+})()
+
 function display(){
  const before=new Map([...board.querySelectorAll('[data-token]')].map(e=>[e.dataset.token,e.getBoundingClientRect()]))
  let html='',text=''
@@ -374,24 +485,7 @@ function display(){
   change.hidden=reset.hidden=grading
   board.classList.toggle('grading',grading)
  }
- const line=(title,items)=>'<div class="lane"><b>'+title+'</b><div>'+items+'</div></div>'
- const tokens=(start,end,kind)=>Array.from({length:end-start},(_,i)=>'<i class="'+kind+'" data-token="'+(start+i)+'"></i>').join('')
- if(project===0){
-  if(traffic){
-   const view=trafficView(line,tokens)
-   html=view.html
-   text=view.message
-  }else{
-   html=line('Waiting · '+(total-done),tokens(done,total,'mail'))+
-     '<div class="river">'+Array.from({length:workers},(_,i)=>'<b>Clerk '+(i+1)+'</b>').join('')+'</div>'+
-     line('Sorted · '+done,tokens(0,done,'mail saved'))
-   text=(total-done)+' waiting, '+done+' sorted. '+(done===total?'All the letters are sorted.':workers+' per turn.')
-   run.textContent=done===total?'Replay':'Sort '+Math.min(workers,total-done)
-   change.textContent=workers===1?'Add clerk':'Remove clerk'
-   change.disabled=done===total
-   batch.disabled=total===12||done===total
-  }
- }else if(grading){
+ if(grading){
   html=['Canberra','Sydney'].map((answer,i)=>
    '<div class="answer"><span>'+(i?'After update':'Before update')+'</span><b>'+answer+'</b>'+
    (checked?'<strong>'+(i?'Incorrect':'Correct')+'</strong>':'')+'</div>').join('')
@@ -409,7 +503,7 @@ function display(){
   html=view.html
   text=view.text
  }
- reset.disabled=project===0?!traffic&&!done&&total===6&&workers===1:!turn&&!inFlight
+ reset.disabled=!turn&&!inFlight
  if($('#result').textContent!==text)$('#result').textContent=text
  board.innerHTML=html
  if(reduced.matches||!sim.open)return
@@ -419,60 +513,36 @@ function display(){
   const x=a.left-b.left,y=a.top-b.top
   if(Math.abs(x)+Math.abs(y)<1)continue
   const key=[{transform:'translate('+x+'px,'+y+'px)'}]
-  if(project===0&&y< -60){
-   const active=board.querySelectorAll('.river b:not(.stopped)')
-   const lane=active[+e.dataset.token%active.length].getBoundingClientRect()
-   key.push({transform:'translate('+(lane.left+lane.width/2-b.left-b.width/2)+'px,'+(y*.5)+'px) rotate(-12deg)'})
-  }
   key.push({transform:'none'})
-  e.animate(key,{duration:project===0?650:440,easing:'ease-in-out'})
+  e.animate(key,{duration:440,easing:'ease-in-out'})
  }
 }
-function fresh(live=false,answers=true){
+function fresh(answers=true){
  grading=project===1&&answers
  checked=false
- $('#postnote').hidden=project!==0
  lesson.hidden=project!==1
  library.hidden=project!==2
  question.selectedIndex=0
- traffic=live?{stopped:false,paused:false,extra:false}:null
- mode.hidden=project!==0
- mode.textContent=live?'← Back to six letters':'Try a busy shift →'
- crash.hidden=!live
- crash.setAttribute('aria-expanded','false')
- $('#retry').hidden=true
- for(const b of [outage,intake,reserve])b.hidden=!live
- sim.classList.toggle('traffic',live)
  $('#explain').textContent=prompts[project]
- board.setAttribute('aria-hidden',String(project===0&&!live))
+ board.setAttribute('aria-hidden','false')
  board.removeAttribute('aria-label')
  board.removeAttribute('role')
  stopRun();inFlight=false
- total=live?2:6;workers=1;turn=done=0;ranked=false
- batch.hidden=live||project!==0;change.hidden=project===2;reset.hidden=project===2
+ turn=0;ranked=false
+ change.hidden=project===2;reset.hidden=project===2
  display()
 }
-const batch=document.createElement('button')
-batch.id='batch';batch.textContent='Send 6 more'
-change.after(batch)
-batch.onclick=()=>{total=12;display();run.focus()}
-change.onclick=()=>{if(traffic)return advance();if(project===1)return step();workers=3-workers;display()}
+change.onclick=step
 run.onclick=()=>{
- if(traffic){
-  if(auto){stopRun();display();return}
-  if(drained())fresh(true)
-  auto=true
-  return advance()
- }
- if(project===0){if(done===total)return fresh();done=Math.min(total,done+workers)}
  if(grading){checked=!checked;display();return}
  if(project===1)return toggle()
  if(project===2)ranked=!ranked
  display()
 }
-reset.onclick=()=>{fresh(!!traffic,false);run.focus()}
+reset.onclick=()=>{fresh(false);run.focus()}
 sim.onclose=()=>{stopRun();opener.focus({preventScroll:true})}
 document.querySelectorAll('[data-i]').forEach(button=>button.onclick=()=>{
+ if(button.dataset.i==="0")return openOffice(button)
  opener=button
  project=Number(button.dataset.i)
  $('#project').textContent=['StreamForge','AgentEval','EvalForge'][project]

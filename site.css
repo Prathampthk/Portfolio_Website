@@ -185,29 +185,6 @@ details a{color:var(--blue);text-decoration:underline}
 #simulation{width:min(94%,670px)}
 .board{padding:0;gap:0;background:none;display:block;min-height:0;overflow:visible}
 .board:before{display:none}
-.lane{display:grid;gap:8px;padding:10px 0}
-.lane b{font-size:15px;font-weight:500}
-.lane>div{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;min-height:36px}
-.mail{display:block;aspect-ratio:1.46;background:url(p0.webp) 60% 56%/780% auto;clip-path:polygon(0 23%,90% 1%,100% 77%,10% 100%)}
-.mail.saved{filter:saturate(.65)}
-#traffic,#crash{color:var(--blue);font-size:15px;min-height:44px;text-align:left}
-#simulation.traffic #explain{margin:0;min-height:0;font-size:15px}
-#simulation.traffic #result{font-size:15px;min-height:3.1em;margin:8px 0}
-#simulation.traffic .buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-#simulation.traffic .buttons button{justify-content:center;padding:6px;white-space:normal;line-height:1.2;min-height:44px}
-.traffic .river b{padding:6px 9px}
-.traffic .river .stopped{color:var(--red);border:1px dashed;background:var(--bg)}
-#simulation.traffic small{margin-top:2px;padding-top:8px}
-#retry{font-size:15px;margin:0 0 12px}
-@media(max-width:740px){
- #simulation.traffic #result{font-size:14px;line-height:1.35;min-height:2.7em}
- #simulation.traffic .buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
- .traffic .river b{font-size:12px;padding:5px 3px}
- #simulation.traffic .lane>div{grid-template-columns:repeat(12,minmax(0,1fr));gap:1px;min-height:22px}
- #simulation.traffic .lane{padding:5px 0}
-}
-.river{height:90px;background:url(p0.webp) 50% 40%/cover;border-radius:8px;display:flex;align-items:center;justify-content:space-around}
-.river b{background:var(--bg);font-weight:500;font-size:14px;border-radius:20px;padding:6px 12px}
 .demo1{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .demo1 .lane>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .sheet{aspect-ratio:1.05;position:relative;border-radius:3px;background:url(p1.webp) 10% 51%/400% auto;box-shadow:0 2px 5px var(--shade);filter:grayscale(.9)}
@@ -229,10 +206,7 @@ details a{color:var(--blue);text-decoration:underline}
 .demo1{grid-template-columns:1fr;gap:4px}
 .demo1 .lane>div{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .checked:after{font-size:14px;width:54%}
-.lane>div{grid-template-columns:repeat(6,minmax(0,1fr));min-height:62px}
 .demo1 .lane>div{min-height:0}
-.mail{max-width:47px}
-.river{height:65px}
 .paper{gap:8px}
 .paper i{width:24%}
 #simulation small{margin-top:10px;padding-top:8px}
@@ -242,17 +216,12 @@ details a{color:var(--blue);text-decoration:underline}
 .resume{top:24px}
 #simulation{padding:14px}
 #simulation .buttons button{font-size:13px}
-.river b{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){#names span{transition:none}}
-.mail{aspect-ratio:1.3;background-position:54.55% 54%;background-size:985% auto;clip-path:polygon(1% 25%,85% 1%,99% 71%,16% 97%)}
-.lane>div{align-content:start}
 #simulation small{margin-top:10px}
 @media(max-width:370px){
-.lane{padding:4px 0;gap:4px}
 #simulation small{line-height:1.3}
 #explain,#result{margin:8px 0}
-.river{height:54px}
 }
 @media(min-width:741px) and (max-width:1000px){
 .intro{grid-template-columns:57% 43%}
@@ -417,10 +386,79 @@ dialog{overscroll-behavior:contain}
  .answer span{grid-column:1/-1;font-size:14px}
  #question{font-size:14px}
 }
-#postnote{font-size:14px;line-height:1.4;margin:8px 0 0;color:var(--muted)}
 @media(max-height:680px){
- #simulation:has(.demo0) #explain,#simulation:has(.demo2) #explain{min-height:0;margin:5px 0}
- #simulation .demo0 .lane>div{min-height:28px;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}
+ #simulation:has(.demo2) #explain{min-height:0;margin:5px 0}
  #simulation .demo2 .paper{padding:5px;gap:9px;font-size:14px}
  #simulation:has(.demo2) #result{font-size:14px}
 }
+
+/* StreamForge: the counter and its pieces share one 2:1 coordinate system. */
+#office{max-width:none;--edge:clamp(15px,3vw,30px);width:min(95vw,840px,max(600px,100dvh - 40px));padding:0 0 8px;background:var(--bg) url(grain.png);background-blend-mode:soft-light;overscroll-behavior:contain}
+#office .office-copy{padding:0 var(--edge)}
+#office .close{top:9px;margin:9px 10px -52px 0;width:44px;height:44px}
+#office .byline{display:block;padding-top:19px;font:500 12px/1.3 var(--sans);text-transform:uppercase;letter-spacing:.13em;color:var(--red)}
+#office-title{font:400 clamp(27px,4.5vw,40px)/1.09 var(--serif);letter-spacing:-.035em;margin:5px 0 6px}
+#story{font-size:clamp(14px,1.8vw,16px);line-height:1.4;margin:0 0 14px}
+#office .counter{position:relative;isolation:isolate;margin:0 var(--edge);aspect-ratio:2;overflow:hidden;border-radius:6px;container-type:inline-size}
+#office[open] .counter{background:center/cover url(post/office.webp)}
+.counter .helper,.counter .relief{position:absolute;bottom:32%;opacity:0;transform:translateY(4%);visibility:hidden}
+.counter .helper{width:24.7%;left:51%}
+.counter .relief{width:26%;left:74%}
+#office[open] .helper{background:center/contain no-repeat url(post/clerk.webp);aspect-ratio:880/934}
+#office[open] .full .relief{background:center/contain no-repeat url(post/relief.webp);aspect-ratio:1203/1123}
+.counter.paired .helper,.counter.full .relief{opacity:1;transform:none;visibility:visible}
+@media(prefers-reduced-motion:no-preference){
+ .counter .helper,.counter .relief{transition:opacity .28s,transform .28s,visibility .28s}
+}
+.counter .envelope,.counter .stamp{display:block;position:absolute}
+.counter .envelope{width:14.2%;aspect-ratio:535/333;background:center/contain no-repeat url(post/letter.webp);filter:drop-shadow(0 .25cqw .16cqw #502200aa)}
+.counter .stamp{left:32%;top:72%;width:5.7%;aspect-ratio:402/479;transform:translate(-50%,-96%);background:center/contain no-repeat url(post/stamp.webp);filter:drop-shadow(.3cqw .25cqw .2cqw #49270969)}
+.counter .stamp:nth-of-type(2){left:57%}
+.counter .stamp:nth-of-type(3){left:72%}
+.envelope.sealed:after,.envelope span{content:"";position:absolute;left:36%;top:28%;width:28%;aspect-ratio:1;border:.42cqw double #992d1e;border-radius:50%;background:linear-gradient(-24deg,transparent 42%,#992d1e 43% 54%,transparent 55%);mix-blend-mode:multiply}
+#office .totals,#office .tools,#busy-tools{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,27px)}
+#office .totals{display:grid;grid-template-columns:26% 48% 26%;gap:0;text-align:center;font-size:15px;padding:6px 0 12px;font-variant-numeric:tabular-nums}
+#pace{color:var(--muted);font-size:.9em}
+#office button:not(.close){font-size:15px;min-height:44px;color:var(--blue);font-weight:500}
+#office button.primary{color:var(--white);padding:8px 21px}
+#office #rewind{font-size:25px;line-height:1;width:44px;color:var(--muted)}
+#office #shift{display:block;margin:auto;font-size:14px}
+#office details{border-top:1px solid var(--line);font-size:15px}
+#office summary{padding-top:11px;cursor:pointer}
+#office summary:before{top:18px}
+#office details p{margin:0 0 12px}
+@media(max-width:560px){
+ #office-title{padding-right:32px;text-wrap:balance}
+ #office .byline{padding-top:14px}
+ #story{min-height:2.8em;margin-bottom:8px}
+ #office .counter{margin:0;border-radius:0}
+ #office .totals{font-size:13px;margin-inline:calc(-1 * var(--edge));padding-bottom:6px}
+ #office button:not(.close),#office details{font-size:14px}
+ #office button.primary{padding-inline:13px}
+ #office .tools,#busy-tools{gap:10px}
+ #office #busy-tools{gap:4px;justify-content:space-evenly}
+ #office #busy-tools button{min-width:44px;font-size:13px;line-height:1.2;padding:4px}
+ #office #busy-tools #post-step{color:var(--muted)}
+ #office #busy-tools #arrivals{font-weight:600}
+ #office .tools{gap:8px}
+ #office #rewind{flex-shrink:0}
+}
+
+#office #shift:hover,#office .tools button:not(.primary):hover,#office #busy-tools button:hover{text-decoration:underline;text-underline-offset:4px}
+#office .primary:hover{text-decoration:none}
+#office #rewind:hover{color:var(--blue);text-decoration:none}
+@media(max-height:640px){
+ #office .byline{padding-top:10px}
+ #office-title{font-size:24px}
+ #office .tools,#office #busy-tools{gap:6px}
+ #office #shift,#office summary{min-height:44px}
+ #office summary{padding-top:7px}
+ #office summary:before{top:14px}
+}
+
+#office.finished #pace{color:var(--red);font-weight:500}
+#office.finished #sorted{color:var(--blue);font-weight:500}
+@media(prefers-reduced-motion:no-preference){
+ #office.finished .totals span{transition:color .35s ease-out}
+}
+#office #post-step{min-width:44px}

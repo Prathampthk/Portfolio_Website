@@ -83,14 +83,41 @@
 <div class="controls"><button id="prev" hidden>← Back</button><button class="primary" id="next">Next →</button></div>
 </div>
 </dialog>
+<dialog id="office" aria-labelledby="office-title" aria-describedby="story">
+<button class="close" aria-label="Close post office" autofocus>×</button>
+<div class="office-copy">
+<span class="byline">StreamForge</span>
+<h2 id="office-title">A day at the post office</h2>
+<p id="story"></p>
+</div>
+<div class="counter" aria-hidden="true">
+<div class="helper"></div><div class="relief"></div>
+<div class="letters"></div>
+<i class="stamp"></i><i class="stamp"></i><i class="stamp"></i>
+</div>
+<div class="office-copy">
+<div class="totals" role="status" aria-atomic="true"><span id="waiting"></span><span id="pace"></span><span id="sorted"></span></div>
+<div class="tools">
+<button class="primary" id="sort">Sort mail →</button>
+<button id="staff">Add a clerk</button>
+<button id="rewind" aria-label="Reset shift" title="Reset shift">↺</button>
+</div>
+<div id="busy-tools" hidden><button id="post-step">Step</button><button id="arrivals">Pause arrivals</button><button id="extra" hidden>Add a clerk</button></div>
+<button id="shift">Try a busier day →</button>
+<details><summary>How this works in StreamForge</summary>
+<p>Think of each letter as an incoming event. Kafka keeps track of the waiting events, and software workers process them and save the results in ClickHouse.</p>
+<p>Each clerk represents a consumer. If consumers fall behind, the queue grows. Matching the arrival rate keeps the queue steady. Clearing it takes spare capacity.</p>
+<p><b>What if a consumer crashes?</b> ClickHouse might save event 42 before the consumer commits its Kafka offset. Kafka can deliver 42 again. Both writes can reach storage, but the same ID and normalized payload count once in the canonical data. Delivery is at least once.</p>
+<p><b>Measured separately.</b> The letters and turns are illustrative. In a 15-minute local test Kafka acknowledged 10,335 events per second. That measured intake alone. All queries failed, no freshness probe succeeded and aggregate totals failed to reconcile. Refreshes hit memory limits.</p>
+<p><a href="https://github.com/Prathampthk/StreamForge">Source code ↗</a> · <a href="https://github.com/Prathampthk/StreamForge/blob/main/docs/benchmark-report.md">Benchmark report ↗</a></p>
+</details>
+</div>
+</dialog>
 <dialog id="simulation" aria-labelledby="project"><button class="close" aria-label="Close simulation" autofocus>×</button>
 <h2 id="project"></h2>
-<button id="traffic" hidden>Try a busy shift →</button><button id="lesson" hidden></button>
+<button id="lesson" hidden></button>
 <p id="explain"></p>
 <label id="library" hidden>Ask the librarian
 <select id="question"><option>Why do leaves change color?</option><option>Why does my phone die so quickly?</option><option>How do birds find their way home?</option></select></label><div class="board" aria-hidden="true"></div>
-<p id="result" role="status" aria-atomic="true"></p><div class="buttons"><button id="run" class="primary"></button><button id="change"></button><button id="outage" hidden>Stop a consumer</button><button id="intake" hidden>Pause arrivals</button><button id="reserve" hidden>Add consumer</button><button id="reset">Reset</button></div>
-<p id="postnote" hidden>In StreamForge, letters are events. Software workers called consumers read them from Kafka and save them in ClickHouse.</p>
-<button id="crash" aria-expanded="false" aria-controls="retry" hidden>What if a consumer crashes after saving?</button>
-<p id="retry" hidden>A consumer saves event 42 in ClickHouse, then crashes before committing its Kafka offset. Kafka can deliver 42 again. Both writes may reach storage, but the same ID and normalized payload count once in the canonical data. Delivery is at least once.</p>
+<p id="result" role="status" aria-atomic="true"></p><div class="buttons"><button id="run" class="primary"></button><button id="change"></button><button id="reset">Reset</button></div>
 <small>Sample data. See the project results for measurements.</small></dialog></body></html>
