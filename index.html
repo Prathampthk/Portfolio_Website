@@ -16,19 +16,22 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Pratham Pathak’s introduction and outdoor portrait">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="site.css">
 <script defer src="interact.js"></script></head>
 <body id="top">
 <a href="#main" class="skip">Skip to content</a>
 <header>
-<div class="name"><a href="#top" aria-label="Back to top"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#ffbf42" d="M24 0l5 9 10-4-1 11 10 3-7 8 6 9-11 1-3 10-9-6-9 6-3-10-11-1 6-9-7-8 10-3L9 5l10 4Z"/><path d="M18 20v3m9-2q2-3 5 0M16 27q8 11 16 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></a><button id="names" aria-pressed="false" aria-label="Pratham Pathak, show name in Nepali"><span>Pratham Pathak</span><span lang="ne">प्रथम पाठक</span></button></div>
+<div class="name"><a href="#top" aria-label="Back to top"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#ffbf42" d="M24 0l5 9 10-4-1 11 10 3-7 8 6 9-11 1-3 10-9-6-9 6-3-10-11-1 6-9-7-8 10-3L9 5l10 4Z"/><path d="M18 20v3m9-2q2-3 5 0M16 27q8 11 16 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></a><button id="names" aria-pressed="false" aria-label="Pratham Pathak, show name in Nepali" data-hint="प्रथम"><span>Pratham Pathak</span><span lang="ne">प्रथम पाठक</span></button></div>
 <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a><a class="resume" href="Pratham-Pathak-Resume.pdf" download>Resume <span aria-hidden="true">↓</span></a></nav>
 </header>
 <main id="main">
 <section class="intro">
 <div>
 <div class="hello" lang="ne">नमस्ते</div><h1>Hi, I’m <em>Pratham.</em></h1>
-<p>I study computer science at Fisk University in Nashville. I build backend systems and tools for testing AI.</p>
+<p>I study computer science at Fisk University in Nashville. I build backend systems and tools that check how well AI works.</p>
 <div class="actions"><a class="primary" href="#work">See my work <span aria-hidden="true">↓</span></a><a href="mailto:prathampthk13@gmail.com">Email me</a></div>
 </div>
 <figure>
@@ -36,17 +39,17 @@
 <button class="launch" aria-label="Follow my journey from Manigram to Nashville" type="button" aria-haspopup="dialog"><svg class="flight" viewBox="0 0 300 155" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
 <path stroke-width="3.5" stroke-dasharray="7 9" d="M4 135C47 151 131 111 117 82C103 53 65 94 99 114S190 101 225 54"/>
 <g stroke-width="4" fill="var(--bg)"><path d="M193 31 288 7 250 87 232 53Z"/><path d="M232 53 288 7 220 46 212 72 232 53Z"/><path d="M212 72 228 51"/></g></svg><span>Follow my journey <span aria-hidden="true">→</span></span></button></figure></section>
-<section id="work"><h2>Selected work</h2><div class="projects"><article><button class="try" data-i="0" aria-haspopup="dialog" aria-label="StreamForge simulation: Try the queue"><img src="p0.webp" alt="" width="570" height="316"></button>
-<h3><a target="_blank" rel="noopener" href="https://github.com/Prathampthk/StreamForge">StreamForge <span aria-hidden="true">↗</span></a></h3><small>Go · Kafka · ClickHouse</small><p>I built a pipeline that turns a stream of events into minute-by-minute metrics.</p>
-<button class="action" data-i="0" aria-haspopup="dialog">Try the queue</button><details><summary>10,335 Kafka acknowledgments/sec</summary><p>In a 15-minute local test, Kafka acknowledged 10,335 events per second. That measures intake alone. Query latency and freshness missed their targets. Recomputing aggregates over the growing dataset hit memory limits during refresh. <a href="https://github.com/Prathampthk/StreamForge/blob/main/docs/benchmark-report.md">View report</a></p></details></article><article><button class="try" data-i="1" aria-haspopup="dialog" aria-label="AgentEval simulation: Compare workers"><img src="p1.webp" alt="" width="570" height="316"></button>
-<h3><a target="_blank" rel="noopener" href="https://github.com/Prathampthk/AgentEval">AgentEval <span aria-hidden="true">↗</span></a></h3><small>Python · PostgreSQL · asyncio</small><p>AgentEval runs AI evaluations in parallel and flags changes between runs.</p>
-<button class="action" data-i="1" aria-haspopup="dialog">Compare workers</button><details><summary>3.09× speedup in a simulation</summary><p>I ran 1,000 jobs three times per setting with a simulated provider and a real PostgreSQL queue. Raising the concurrency limit from 1 to 16 cut the average time from 40.40 to 13.07 seconds. At most five jobs overlapped. Live provider speeds can differ. <a href="https://github.com/Prathampthk/AgentEval/blob/main/docs/BENCHMARK_REPORT.md">View report</a></p></details></article><article><button class="try" data-i="2" aria-haspopup="dialog" aria-label="EvalForge simulation: Rerank results"><img src="p2.webp" alt="" width="570" height="316"></button>
-<h3><a target="_blank" rel="noopener" href="https://github.com/Prathampthk/evalforge-ml">EvalForge <span aria-hidden="true">↗</span></a></h3><small>Python · PyTorch · FAISS</small><p>I tested whether reranking search results helps people find relevant research papers.</p>
-<button class="action" data-i="2" aria-haspopup="dialog">Rerank results</button><details><summary>Recall@10 up 7.38 percentage points</summary><p>On the same 300 SciFact test queries, a trained pairwise ranker reordered the top 50 TF-IDF candidates. Recall@10 rose from 73.19% to 80.57%. <a href="https://github.com/Prathampthk/evalforge-ml/blob/main/docs/phase-2-results.md">View report</a></p></details></article></div></section>
+<section id="work"><h2>Selected work</h2><div class="projects"><article><button class="try" data-i="0" aria-haspopup="dialog" aria-label="StreamForge simulation: Try the post office"><img src="p0.webp" alt="" width="570" height="316"></button>
+<h3><a target="_blank" rel="noopener" href="https://github.com/Prathampthk/StreamForge">StreamForge <span aria-hidden="true">↗</span></a></h3><small>Go · Kafka · ClickHouse</small><p>I built a system that turns a stream of activity into minute-by-minute summaries.</p>
+<button class="action" data-i="0" aria-haspopup="dialog">Try the post office</button><details><summary>10,335 events accepted per second</summary><p>In a 15-minute local test, Kafka acknowledged 10,335 events per second. That measures intake alone. Query latency and freshness missed their targets. Recomputing aggregates over the growing dataset hit memory limits during refresh. <a href="https://github.com/Prathampthk/StreamForge/blob/main/docs/benchmark-report.md">View report</a></p></details></article><article><button class="try" data-i="1" aria-haspopup="dialog" aria-label="AgentEval simulation: Check AI answers"><img src="p1.webp" alt="" width="570" height="316"></button>
+<h3><a target="_blank" rel="noopener" href="https://github.com/Prathampthk/AgentEval">AgentEval <span aria-hidden="true">↗</span></a></h3><small>Python · PostgreSQL · asyncio</small><p>I built a tool that checks AI answers and flags when an update makes them worse.</p>
+<button class="action" data-i="1" aria-haspopup="dialog">Check AI answers</button><details><summary>3.09× faster in a simulation</summary><p>I ran 1,000 jobs three times per setting with a simulated provider and a real PostgreSQL queue. Raising the concurrency limit from 1 to 16 cut the average time from 40.40 to 13.07 seconds. At most five jobs overlapped. Live provider speeds can differ. <a href="https://github.com/Prathampthk/AgentEval/blob/main/docs/BENCHMARK_REPORT.md">View report</a></p></details></article><article><button class="try" data-i="2" aria-haspopup="dialog" aria-label="EvalForge simulation: Find the right paper"><img src="p2.webp" alt="" width="570" height="316"></button>
+<h3><a target="_blank" rel="noopener" href="https://github.com/Prathampthk/evalforge-ml">EvalForge <span aria-hidden="true">↗</span></a></h3><small>Python · PyTorch · FAISS</small><p>I explored how to find relevant papers even when the search terms don’t match exactly.</p>
+<button class="action" data-i="2" aria-haspopup="dialog">Find the right paper</button><details><summary>80.57% of relevant papers in the top 10</summary><p>On 300 SciFact searches, the share of relevant papers found in the first ten results rose from 73.19% to 80.57%. That’s a 7.38 percentage point gain in Recall@10. I trained a pairwise ranker to reorder the first 50 TF-IDF matches. <a href="https://github.com/Prathampthk/evalforge-ml/blob/main/docs/phase-2-results.md">View report</a></p></details></article></div></section>
 <section class="experience"><h2>Experience</h2>
-<div class="line"><div><h3>Broadcast Music, Inc.</h3><small>AI Test Automation Intern<br>June – July 2026</small></div><p>I built tools that generated Playwright tests and cut manual test authoring by about 70%. I also automated test setup and Azure DevOps workflows.</p></div>
-<div class="line"><div><h3>AWS Cloud Development Kit</h3><small>Open source</small></div><p>I have two open pull requests. One <a href="https://github.com/aws/aws-cdk/pull/40120">fixes how EC2 flow log options are named</a>. The other <a href="https://github.com/aws/aws-cdk/pull/40119">clarifies S3 retention settings</a>.</p></div>
-<div class="line"><div><h3>Nepalex</h3><small>Frontend Intern<br>April 2023 – March 2024</small></div><p>I built and deployed a responsive React app and cut page load times by 25%.</p></div>
+<div class="line"><div><h3>Broadcast Music, Inc.</h3><small>AI Test Automation Intern<br>June – July 2026</small></div><p>I helped engineers test software changes by generating Playwright tests automatically. This cut manual test writing by about 70%. I also automated test setup and Azure DevOps workflows.</p></div>
+<div class="line"><div><h3>AWS Cloud Development Kit</h3><small>Open source</small></div><p>I proposed two changes to make AWS cloud settings easier to understand. One <a href="https://github.com/aws/aws-cdk/pull/40120">fixes how EC2 flow log options are named</a>. The other <a href="https://github.com/aws/aws-cdk/pull/40119">clarifies S3 retention settings</a>.</p></div>
+<div class="line"><div><h3>Nepalex</h3><small>Frontend Intern<br>April 2023 – March 2024</small></div><p>I built and launched a React app for phones and desktops and cut page load times by 25%.</p></div>
 </section>
 <section id="about"><h2>Community</h2>
 <div class="story"><img src="school.webp" width="768" height="518" loading="lazy" alt="Illustration of a school computer lab overlooking green hills"><div><h3>Reinstalling Hope</h3><small>Program Coordinator<br>July 2022 – May 2024</small>
@@ -56,17 +59,38 @@
 </section>
 <section class="personal"><div><h2>Beyond code</h2><p>I listen to music, watch anime and read poetry. When I get the chance, I travel.</p></div><img loading="lazy" width="1536" height="500" src="desk.webp" alt="Painted headphones, an open book, postcards and a strip of film"></section>
 </main>
-<div class="weave" aria-hidden="true"></div><footer id="contact"><div><h2>Get in touch</h2><a href="mailto:prathampthk13@gmail.com">prathampthk13@gmail.com</a></div><nav aria-label="Social links"><a href="https://github.com/Prathampthk">GitHub</a><a href="https://www.linkedin.com/in/prathampthk/">LinkedIn</a><a href="#top">Back to top ↑</a></nav></footer>
+<div class="weave" aria-hidden="true"></div><footer id="contact"><div><h2>Get in touch</h2><a href="mailto:prathampthk13@gmail.com">prathampthk13@gmail.com</a><p class="clocks" id="clocks"></p></div><nav aria-label="Social links"><a href="https://github.com/Prathampthk">GitHub</a><a href="https://www.linkedin.com/in/prathampthk/">LinkedIn</a><a href="#top">Back to top ↑</a></nav></footer>
 <dialog id="journey" aria-label="Manigram to Nashville">
-<button class="close" aria-label="Close journey" autofocus>×</button>
-<div class="landscape" aria-hidden="true">
+<div class="stage">
+<div class="top-bar">
+<div class="caption">
+<div class="caption-copy" aria-live="polite" aria-atomic="true"><p id="progress">1 / 4</p><h2>Manigram</h2><p id="copy">I grew up between Butwal and Lumbini. If a slipper broke on the way home, we'd look for a thorn to hold it together.</p></div>
+<div id="bulbs-panel" class="bulbs-panel" hidden>
+<div class="bulbs-row">
+<button type="button" class="bulb" data-bit="0" aria-pressed="false" aria-label="4s place bulb, off"><svg viewBox="0 0 28 36" aria-hidden="true"><path class="bulb-glass" d="M14 3.5c-5 0-8.5 3.6-8.5 8.2 0 3.2 1.8 5.2 3.3 7.1.9 1.2 1.4 2.4 1.5 4.2h7.4c.1-1.8.6-3 1.5-4.2 1.5-1.9 3.3-3.9 3.3-7.1 0-4.6-3.5-8.2-8.5-8.2Z"/><path class="bulb-fil" d="M11.3 23v-5.6c0-1.1.8-1.9 1.6-1.9.6 0 1.1.5 1.1 1.2 0-.7.5-1.2 1.1-1.2.8 0 1.6.8 1.6 1.9V23"/><path class="bulb-base" d="M10.5 25.5h7m-6.6 2.7h6.2m-5 2.6h3.8"/></svg><span class="bit-meta"><span class="bit-digit">0</span><small class="bit-weight">4</small></span></button>
+<button type="button" class="bulb" data-bit="1" aria-pressed="true" aria-label="2s place bulb, on"><svg viewBox="0 0 28 36" aria-hidden="true"><path class="bulb-glass" d="M14 3.5c-5 0-8.5 3.6-8.5 8.2 0 3.2 1.8 5.2 3.3 7.1.9 1.2 1.4 2.4 1.5 4.2h7.4c.1-1.8.6-3 1.5-4.2 1.5-1.9 3.3-3.9 3.3-7.1 0-4.6-3.5-8.2-8.5-8.2Z"/><path class="bulb-fil" d="M11.3 23v-5.6c0-1.1.8-1.9 1.6-1.9.6 0 1.1.5 1.1 1.2 0-.7.5-1.2 1.1-1.2.8 0 1.6.8 1.6 1.9V23"/><path class="bulb-base" d="M10.5 25.5h7m-6.6 2.7h6.2m-5 2.6h3.8"/></svg><span class="bit-meta"><span class="bit-digit">1</span><small class="bit-weight">2</small></span></button>
+<button type="button" class="bulb" data-bit="2" aria-pressed="true" aria-label="1s place bulb, on"><svg viewBox="0 0 28 36" aria-hidden="true"><path class="bulb-glass" d="M14 3.5c-5 0-8.5 3.6-8.5 8.2 0 3.2 1.8 5.2 3.3 7.1.9 1.2 1.4 2.4 1.5 4.2h7.4c.1-1.8.6-3 1.5-4.2 1.5-1.9 3.3-3.9 3.3-7.1 0-4.6-3.5-8.2-8.5-8.2Z"/><path class="bulb-fil" d="M11.3 23v-5.6c0-1.1.8-1.9 1.6-1.9.6 0 1.1.5 1.1 1.2 0-.7.5-1.2 1.1-1.2.8 0 1.6.8 1.6 1.9V23"/><path class="bulb-base" d="M10.5 25.5h7m-6.6 2.7h6.2m-5 2.6h3.8"/></svg><span class="bit-meta"><span class="bit-digit">1</span><small class="bit-weight">1</small></span></button>
+<div class="bulbs-summary"><span id="bulbs-readout" class="bulbs-readout" aria-live="polite">011 = 3</span><span class="bulbs-hint">Go on, try the bulbs.</span></div>
 </div>
-<div class="caption"><div aria-live="polite" aria-atomic="true"><small id="progress"></small><h2></h2><p></p></div><div class="buttons"><button id="prev">← Back</button><button class="primary" id="next">Next →</button></div></div>
+</div>
+</div>
+<button class="close" aria-label="Close journey" autofocus>×</button>
+</div>
+<div class="landscape" aria-hidden="true">
+<div id="scenery"><img id="world" width="2880" height="720" alt=""><svg id="slippers" viewBox="0 0 44 26" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17.5c0-3 3.2-5 7.6-5.2 4.8-.2 8.2 1.4 8.2 4.1 0 2.6-3.4 4.2-8.2 4.3-4.3.1-7.6-1.2-7.6-3.2Z" fill="#cfc2ae" stroke="#4b4237" stroke-width="1.2"/><path d="M7.5 16.5c2.2-2.8 5.8-3 8.2-.4" stroke="#2f4975" stroke-width="1.45"/><path d="M21.5 14.2c1.2-2.5 5-3.4 9.2-2.1 4.4 1.3 7.2 3.8 6.2 6.3-.9 2.4-4.7 3-9.1 1.7-4.2-1.3-7.3-3.5-6.3-5.9Z" fill="#cbbda8" stroke="#4b4237" stroke-width="1.2"/><path d="M25.6 14.4c1.6-1.3 3.1-1.5 4.1-.9m2.2.7c1 .7 1.7 1.6 1.9 2.7" stroke="#2f4975" stroke-width="1.4"/><path d="M29.2 12.1l3.3 3.1" stroke="#7a3e1e" stroke-width="1.45"/><circle cx="30.8" cy="13.6" r=".85" fill="#7a3e1e"/></svg></div>
+<div id="plane"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path id="wing-far" fill="#FFFEFA" d="M34 17L2 7L10 18Z"/><path id="wing-near" fill="#F4EFE2" d="M34 17L10 18L5 29Z"/><path id="fold" fill="#dbd7c9" stroke-width="1" d="M34 17L10 18L11 22Z"/></svg></div>
+</div>
+<div class="controls"><button id="prev" hidden>← Back</button><button class="primary" id="next">Next →</button></div>
+</div>
 </dialog>
 <dialog id="simulation" aria-labelledby="project"><button class="close" aria-label="Close simulation" autofocus>×</button>
 <h2 id="project"></h2>
-<button id="traffic" hidden>Try failure recovery →</button><p id="explain"></p><div class="board" aria-hidden="true"></div>
+<button id="traffic" hidden>Try a busy shift →</button><button id="lesson" hidden></button>
+<p id="explain"></p>
+<label id="library" hidden>Ask the librarian
+<select id="question"><option>Why do leaves change color?</option><option>Why does my phone die so quickly?</option><option>How do birds find their way home?</option></select></label><div class="board" aria-hidden="true"></div>
 <p id="result" role="status" aria-atomic="true"></p><div class="buttons"><button id="run" class="primary"></button><button id="change"></button><button id="outage" hidden>Stop a consumer</button><button id="intake" hidden>Pause arrivals</button><button id="reserve" hidden>Add consumer</button><button id="reset">Reset</button></div>
+<p id="postnote" hidden>In StreamForge, letters are events. Software workers called consumers read them from Kafka and save them in ClickHouse.</p>
 <button id="crash" aria-expanded="false" aria-controls="retry" hidden>What if a consumer crashes after saving?</button>
 <p id="retry" hidden>A consumer saves event 42 in ClickHouse, then crashes before committing its Kafka offset. Kafka can deliver 42 again. Both writes may reach storage, but the same ID and normalized payload count once in the canonical data. Delivery is at least once.</p>
-<small>Sample data only. Measured results appear below the demo link.</small></dialog></body></html>
+<small>Sample data. See the project results for measurements.</small></dialog></body></html>
