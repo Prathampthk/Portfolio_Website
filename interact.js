@@ -89,20 +89,87 @@ function toggle(){
  if(auto){stopRun();display();return}
  auto=true;step()
 }
+// A separate, turn-based sample. IDs [0, done) are stored, [done, total) wait.
+const mode=$('#traffic'),outage=$('#outage'),intake=$('#intake'),reserve=$('#reserve'),crash=$('#crash')
+let traffic=null
+const incoming=()=>traffic.paused?0:2
+const capacity=()=>2-Number(traffic.stopped)+Number(traffic.extra)
+const drained=()=>traffic.paused&&total===done
+function advance(){
+ if(!traffic||drained())return
+ total+=incoming()
+ done+=Math.min(total-done,capacity())
+ turn++
+ if(drained()){
+  stopRun()
+  if(document.activeElement===change)run.focus()
+ }
+ display()
+ if(auto)clock=setTimeout(advance,1250)
+}
+function trafficView(line,tokens){
+ const waiting=total-done,rate=incoming(),limit=capacity()
+ const stations=['<b>Consumer 1</b>',traffic.stopped?'<b class="stopped">2 · Stopped</b>':'<b>Consumer 2</b>']
+ if(traffic.extra)stations.push('<b>Consumer 3</b>')
+ // Bound the drawing, never the counts. Keep IDs stable across both lanes.
+ const count=n=>n+(n>12?' (12 shown)':'')
+ const html=line('Waiting · '+count(waiting),tokens(done,Math.min(done+12,total),'mail'))+
+  '<div class="river">'+stations.join('')+'</div>'+
+  line('Stored · '+count(done),tokens(Math.max(0,done-12),done,'mail saved'))
+ $('#explain').textContent=total+' received. Per turn: '+rate+' in, capacity '+limit+'.'
+ board.setAttribute('role','img')
+ board.setAttribute('aria-label',waiting+' waiting, '+done+' stored. '+(traffic.stopped?'Consumer 2 stopped.':'All consumers active.'))
+ run.textContent=auto?'Pause':drained()?'Replay':turn?'Resume':'Run'
+ change.textContent='Step'
+ change.disabled=auto||drained()
+ outage.textContent=traffic.stopped?'Restart consumer':'Stop a consumer'
+ intake.textContent=traffic.paused?'Resume arrivals':'Pause arrivals'
+ reserve.textContent=traffic.extra?'Remove consumer':'Add consumer'
+ let message
+ if(drained())message='All arrivals are stored. The queue is empty.'
+ else if(rate>limit)message='The queue grows by one envelope per turn.'
+ else if(!waiting)message='Consumers can keep up with new arrivals.'
+ else if(!rate)message='With arrivals paused, consumers can clear the queue.'
+ else if(rate===limit)message='The queue holds steady. Pause arrivals or add capacity.'
+ else message='Spare capacity clears one waiting envelope per turn.'
+ return {html,message}
+}
+mode.onclick=()=>{
+ fresh(!traffic)
+ run.focus()
+}
+for(const [button,key] of [[outage,'stopped'],[intake,'paused'],[reserve,'extra']]){
+ button.onclick=()=>{
+  traffic[key]=!traffic[key]
+  display()
+ }
+}
+crash.onclick=()=>{
+ const retry=$('#retry')
+ retry.hidden=!retry.hidden
+ crash.setAttribute('aria-expanded',String(!retry.hidden))
+ if(!retry.hidden)retry.scrollIntoView({block:'nearest'})
+}
 function display(){
  const before=new Map([...board.querySelectorAll('[data-token]')].map(e=>[e.dataset.token,e.getBoundingClientRect()]))
  let html='',text=''
  const line=(title,items)=>'<div class="lane"><b>'+title+'</b><div>'+items+'</div></div>'
  const tokens=(start,end,kind)=>Array.from({length:end-start},(_,i)=>'<i class="'+kind+'" data-token="'+(start+i)+'"></i>').join('')
  if(project===0){
-  html=line('Kafka queue · '+(total-done),tokens(done,total,'mail'))+
-    '<div class="river">'+Array.from({length:workers},(_,i)=>'<b>Consumer '+(i+1)+'</b>').join('')+'</div>'+
-    line('Stored · '+done,tokens(0,done,'mail saved'))
-  text=(total-done)+' waiting, '+done+' stored. '+(done===total?'The queue is clear.':workers+' per turn.')
-  run.textContent=done===total?'Replay':'Process '+Math.min(workers,total-done)
-  change.textContent=workers===1?'Add consumer':'Remove consumer'
-  change.disabled=done===total
-  batch.disabled=total===12||done===total
+  if(traffic){
+   const view=trafficView(line,tokens)
+   html=view.html
+   text=view.message
+  }else{
+   html=line('Kafka queue · '+(total-done),tokens(done,total,'mail'))+
+     '<div class="river">'+Array.from({length:workers},(_,i)=>'<b>Consumer '+(i+1)+'</b>').join('')+'</div>'+
+     line('Stored · '+done,tokens(0,done,'mail saved'))
+   text=(total-done)+' waiting, '+done+' stored. '+(done===total?'The queue is clear.':workers+' per turn.')
+   run.textContent=done===total?'Replay':'Process '+Math.min(workers,total-done)
+   change.textContent=workers===1?'Add consumer':'Remove consumer'
+   change.disabled=done===total
+   batch.disabled=total===12||done===total
+  }
  }else if(project===1){
   html='<div class="labels"><span>Queued</span><span>Workers</span><span>Completed</span></div>'+pool(1)+pool(3)
   text=turn===6?'All six tests finished in 6 turns with one worker and 2 turns with three.':
@@ -116,8 +183,8 @@ function display(){
   text=ranked?'Water flow and velocity is first. Reciprocal rank is 1.':'Water flow and velocity ranks second. Reciprocal rank is ½.'
   run.textContent=ranked?'Original order':'Rerank'
  }
- reset.disabled=project===0?!done&&total===6&&workers===1:!turn&&!inFlight
- $('#result').textContent=text
+ reset.disabled=project===0?!traffic&&!done&&total===6&&workers===1:!turn&&!inFlight
+ if($('#result').textContent!==text)$('#result').textContent=text
  board.innerHTML=html
  if(reduced.matches||!sim.open)return
  for(const e of board.querySelectorAll('[data-token]')){
@@ -127,31 +194,50 @@ function display(){
   if(Math.abs(x)+Math.abs(y)<1)continue
   const key=[{transform:'translate('+x+'px,'+y+'px)'}]
   if(project===0&&y< -60){
-   const lane=board.querySelectorAll('.river b')[+e.dataset.token%workers].getBoundingClientRect()
+   const active=board.querySelectorAll('.river b:not(.stopped)')
+   const lane=active[+e.dataset.token%active.length].getBoundingClientRect()
    key.push({transform:'translate('+(lane.left+lane.width/2-b.left-b.width/2)+'px,'+(y*.5)+'px) rotate(-12deg)'})
   }
   key.push({transform:'none'})
   e.animate(key,{duration:project===0?650:440,easing:'ease-in-out'})
  }
 }
-function fresh(){
+function fresh(live=false){
+ traffic=live?{stopped:false,paused:false,extra:false}:null
+ mode.hidden=project!==0
+ mode.textContent=live?'← Back to batches':'Try failure recovery →'
+ crash.hidden=!live
+ crash.setAttribute('aria-expanded','false')
+ $('#retry').hidden=true
+ for(const b of [outage,intake,reserve])b.hidden=!live
+ sim.classList.toggle('traffic',live)
+ $('#explain').textContent=prompts[project]
+ board.setAttribute('aria-hidden',String(!live))
+ board.removeAttribute('aria-label')
+ board.removeAttribute('role')
  stopRun();inFlight=false
- total=6;workers=1;turn=done=0;ranked=false
- batch.hidden=project!==0;change.hidden=project===2;reset.hidden=project===2
+ total=live?2:6;workers=1;turn=done=0;ranked=false
+ batch.hidden=live||project!==0;change.hidden=project===2;reset.hidden=project===2
  display()
 }
 const batch=document.createElement('button')
 batch.id='batch';batch.textContent='Send 6 more'
 change.after(batch)
 batch.onclick=()=>{total=12;display();run.focus()}
-change.onclick=()=>{if(project===1)return step();workers=3-workers;display()}
+change.onclick=()=>{if(traffic)return advance();if(project===1)return step();workers=3-workers;display()}
 run.onclick=()=>{
+ if(traffic){
+  if(auto){stopRun();display();return}
+  if(drained())fresh(true)
+  auto=true
+  return advance()
+ }
  if(project===0){if(done===total)return fresh();done=Math.min(total,done+workers)}
  if(project===1)return toggle()
  if(project===2)ranked=!ranked
  display()
 }
-reset.onclick=()=>{fresh();run.focus()}
+reset.onclick=()=>{fresh(!!traffic);run.focus()}
 sim.onclose=()=>{stopRun();opener.focus({preventScroll:true})}
 document.querySelectorAll('[data-i]').forEach(button=>button.onclick=()=>{
  opener=button

@@ -205,6 +205,22 @@ details a{color:var(--blue);text-decoration:underline}
 .lane>div{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;min-height:36px}
 .mail{display:block;aspect-ratio:1.46;background:url(p0.webp) 60% 56%/780% auto;clip-path:polygon(0 23%,90% 1%,100% 77%,10% 100%)}
 .mail.saved{filter:saturate(.65)}
+#traffic,#crash{color:var(--blue);font-size:15px;min-height:44px;text-align:left}
+#simulation.traffic #explain{margin:0;min-height:0;font-size:15px}
+#simulation.traffic #result{font-size:15px;min-height:3.1em;margin:8px 0}
+#simulation.traffic .buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#simulation.traffic .buttons button{justify-content:center;padding:6px;white-space:normal;line-height:1.2;min-height:44px}
+.traffic .river b{padding:6px 9px}
+.traffic .river .stopped{color:var(--red);border:1px dashed;background:var(--bg)}
+#simulation.traffic small{margin-top:2px;padding-top:8px}
+#retry{font-size:15px;margin:0 0 12px}
+@media(max-width:740px){
+ #simulation.traffic #result{font-size:14px;line-height:1.35;min-height:2.7em}
+ #simulation.traffic .buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .traffic .river b{font-size:12px;padding:5px 3px}
+ #simulation.traffic .lane>div{grid-template-columns:repeat(12,minmax(0,1fr));gap:1px;min-height:22px}
+ #simulation.traffic .lane{padding:5px 0}
+}
 .river{height:90px;background:url(p0.webp) 50% 40%/cover;border-radius:8px;display:flex;align-items:center;justify-content:space-around}
 .river b{background:var(--bg);font-weight:500;font-size:14px;border-radius:20px;padding:6px 12px}
 .demo1{display:grid;grid-template-columns:1fr 1fr;gap:24px}

@@ -64,6 +64,9 @@
 <div class="caption"><div aria-live="polite" aria-atomic="true"><small id="progress"></small><h2></h2><p></p></div><div class="buttons"><button id="prev">← Back</button><button class="primary" id="next">Next →</button></div></div>
 </dialog>
 <dialog id="simulation" aria-labelledby="project"><button class="close" aria-label="Close simulation" autofocus>×</button>
-<h2 id="project"></h2><p id="explain"></p><div class="board" aria-hidden="true"></div>
-<p id="result" role="status" aria-atomic="true"></p><div class="buttons"><button id="run" class="primary"></button><button id="change"></button><button id="reset">Reset</button></div>
+<h2 id="project"></h2>
+<button id="traffic" hidden>Try failure recovery →</button><p id="explain"></p><div class="board" aria-hidden="true"></div>
+<p id="result" role="status" aria-atomic="true"></p><div class="buttons"><button id="run" class="primary"></button><button id="change"></button><button id="outage" hidden>Stop a consumer</button><button id="intake" hidden>Pause arrivals</button><button id="reserve" hidden>Add consumer</button><button id="reset">Reset</button></div>
+<button id="crash" aria-expanded="false" aria-controls="retry" hidden>What if a consumer crashes after saving?</button>
+<p id="retry" hidden>A consumer saves event 42 in ClickHouse, then crashes before committing its Kafka offset. Kafka can deliver 42 again. Both writes may reach storage, but the same ID and normalized payload count once in the canonical data. Delivery is at least once.</p>
 <small>Sample data only. Measured results appear below the demo link.</small></dialog></body></html>
