@@ -256,19 +256,98 @@ const prompts=[
  'Which paper answers your question, even if the title uses different words?'
 ]
 const lesson=$('#lesson'),library=$('#library'),question=$('#question')
-let grading=false,checked=false
+
 const searches=[
  {titles:['Choosing paint colors','Identifying trees by their leaves','Chlorophyll in autumn'],best:2,why:'As chlorophyll breaks down, yellow and orange pigments become visible.'},
  {titles:['Repairing a phone screen','Background apps and battery use','A history of mobile phones'],best:1,why:'Apps can use power even when the screen is off.'},
  {titles:['Building a garden birdhouse','Identifying songbirds','Magnetic navigation in animals'],best:2,why:'Some birds use Earth’s magnetic field to navigate.'}
 ]
 question.onchange=()=>{ranked=false;display()}
-lesson.onclick=()=>{
+// The questions are illustrative pairs, separate from the measured workload.
+const classroom=$('#classroom'),chalk=$('#chalkboard'),choices=$('#choices')
+const finding=$('#finding'),actions=$('#exam-actions'),nextPaper=$('#next-paper')
+const examHeading=$('#exam-heading'),intro=$('#intro')
+const title=examHeading.textContent,opening=intro.textContent
+const scripts=[...classroom.querySelectorAll('.script')]
+const examples=[
+ {question:'What is the capital of Australia?',answers:['Canberra','Sydney'],correct:0,
+  note:'Canberra was right. Switching to Sydney made the answer worse. That’s a regression.'},
+ {question:'How many minutes are in two and a half hours?',answers:['125 minutes','150 minutes'],correct:1,
+  note:'Two hours plus half an hour is 150 minutes. The update fixed the earlier mistake.'},
+ {question:'When does pure water boil at standard atmospheric pressure?',answers:['100°C','212°F'],correct:2,
+  note:'100°C and 212°F are the same temperature. Different units, equally correct answers.'}
+]
+let example=0,finished=false
+function showClassroom(index,focus=true){
  stopRun()
- grading=!grading
- checked=false
- display()
+ example=index
+ finished=false
+ sim.classList.add('exam')
+ sim.setAttribute('aria-labelledby','exam-heading')
+ classroom.hidden=false
+ classroom.querySelector('details').open=false
+ examHeading.textContent=title
+ intro.textContent=opening
+ const item=examples[index]
+ chalk.textContent=item.question
+ chalk.classList.toggle('long',index===2)
+ scripts.forEach((sheet,i)=>{
+  sheet.querySelector('svg')?.remove()
+  sheet.querySelector('b').textContent=item.answers[i]
+  sheet.removeAttribute('aria-label')
+  sheet.querySelector('b').id='answer-'+i
+  choices.querySelectorAll('button')[i].setAttribute('aria-describedby','answer-'+i)
+  sheet.setAttribute('for',i?'updated-choice':'previous-choice')
+  if(focus&&!reduced.matches)sheet.animate([
+   {translate:'6% 55%',opacity:0},{translate:'0 0',opacity:1}
+  ],{duration:320,delay:i*55,fill:'backwards',easing:'ease-out'})
+ })
+ choices.hidden=false
+ actions.hidden=finding.hidden=true
+ if(focus){sim.scrollTop=0;chalk.focus({preventScroll:true})}
 }
+function markAnswer(pick){
+ if(choices.hidden)return
+ const item=examples[example]
+ scripts.forEach((sheet,i)=>{
+  sheet.removeAttribute('for')
+  const right=item.correct===2||item.correct===i
+  const path=right?'M77 14 Q81 16 84 21 Q89 11 98 3':'M85 9 C56 -1 3 4 3 27 S64 55 89 42 Q111 20 79 7'
+  sheet.insertAdjacentHTML('beforeend','<svg class="'+(right?'tick':'ring')+'" preserveAspectRatio="none" viewBox="0 0 100 52" aria-hidden="true"><path pathLength="1" d="'+path+'"/></svg>')
+  sheet.setAttribute('aria-label',sheet.querySelector('span').textContent+', '+item.answers[i]+(right?', correct':', incorrect'))
+  if(!reduced.matches)sheet.querySelector('path').animate([{strokeDashoffset:1},{strokeDashoffset:0}],
+   {duration:340,delay:i*240,fill:'backwards',easing:'ease-out'})
+ })
+ choices.hidden=true
+ actions.hidden=finding.hidden=false
+ const correction=['Only the previous AI was right. ','Only the updated AI was right. ','Both are right. ']
+ finding.textContent=(pick===item.correct?'':correction[item.correct])+item.note
+ nextPaper.textContent=example===examples.length-1?'Finish →':'Next question →'
+ nextPaper.focus({preventScroll:true})
+ nextPaper.scrollIntoView({block:'nearest'})
+}
+choices.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>markAnswer(i))
+nextPaper.onclick=()=>{
+ if(finished){
+  classroom.hidden=true
+  sim.classList.remove('exam')
+  sim.setAttribute('aria-labelledby','project')
+  fresh()
+  sim.scrollTop=0
+  run.focus({preventScroll:true})
+ }else if(example<examples.length-1)showClassroom(example+1)
+ else{
+  finished=true
+  finding.hidden=true
+  examHeading.textContent='You just evaluated an AI model.'
+  intro.textContent="Now imagine checking thousands of answers after every update. That's what I built AgentEval to help automate."
+  nextPaper.textContent='What if there were 1,000 answers to check? →'
+  sim.scrollTop=0
+  examHeading.tabIndex=-1
+  examHeading.focus({preventScroll:true})
+ }
+}
+$('#repeat').onclick=lesson.onclick=()=>showClassroom(0)
 function searchView(){
  const {titles,best,why}=searches[question.selectedIndex]
  const ids=[0,1,2]
@@ -479,19 +558,8 @@ function display(){
  const before=new Map([...board.querySelectorAll('[data-token]')].map(e=>[e.dataset.token,e.getBoundingClientRect()]))
  let html='',text=''
  if(project===1){
-  board.setAttribute('aria-hidden',String(!grading))
-  lesson.textContent=grading?'Compare marking speeds →':'Check an AI update →'
-  $('#explain').textContent=grading?'What is the capital of Australia?':prompts[1]
-  change.hidden=reset.hidden=grading
-  board.classList.toggle('grading',grading)
- }
- if(grading){
-  html=['Canberra','Sydney'].map((answer,i)=>
-   '<div class="answer"><span>'+(i?'After update':'Before update')+'</span><b>'+answer+'</b>'+
-   (checked?'<strong>'+(i?'Incorrect':'Correct')+'</strong>':'')+'</div>').join('')
-  text=checked?'Canberra is correct. Losing a previously correct answer is a regression. AgentEval compares runs to flag drops like this.':'Would you keep the update? Check both answers against the same question.'
-  run.textContent=checked?'Try again':'Check answers'
- }else if(project===1){
+  board.setAttribute('aria-hidden','true')
+  lesson.textContent='← Back to the classroom'
   html='<div class="labels"><span>Waiting</span><span>Teachers</span><span>Marked</span></div>'+pool(1)+pool(3)
   text=turn===6?'One teacher took 6 turns. Three took 2. AgentEval splits checks across software workers the same way.':
     (inFlight?'Running turn '+(turn+1)+'. ':'Turn '+turn+'. ')+'One teacher marked '+turn+' of 6. Three teachers marked '+Math.min(6,turn*3)+' of 6.'
@@ -517,9 +585,7 @@ function display(){
   e.animate(key,{duration:440,easing:'ease-in-out'})
  }
 }
-function fresh(answers=true){
- grading=project===1&&answers
- checked=false
+function fresh(){
  lesson.hidden=project!==1
  library.hidden=project!==2
  question.selectedIndex=0
@@ -534,12 +600,11 @@ function fresh(answers=true){
 }
 change.onclick=step
 run.onclick=()=>{
- if(grading){checked=!checked;display();return}
  if(project===1)return toggle()
  if(project===2)ranked=!ranked
  display()
 }
-reset.onclick=()=>{fresh(false);run.focus()}
+reset.onclick=()=>{fresh();run.focus()}
 sim.onclose=()=>{stopRun();opener.focus({preventScroll:true})}
 document.querySelectorAll('[data-i]').forEach(button=>button.onclick=()=>{
  if(button.dataset.i==="0")return openOffice(button)
@@ -548,10 +613,27 @@ document.querySelectorAll('[data-i]').forEach(button=>button.onclick=()=>{
  $('#project').textContent=['StreamForge','AgentEval','EvalForge'][project]
  $('#explain').textContent=prompts[project]
  board.className='board demo'+project
- fresh();sim.showModal()
+ if(project===1)showClassroom(0,false)
+ else{
+  classroom.hidden=true
+  sim.classList.remove('exam')
+  sim.setAttribute('aria-labelledby','project')
+  fresh()
+ }
+ sim.showModal()
+ sim.scrollTop=0
 })
 for(const dialog of [trip,sim])dialog.addEventListener('keydown',e=>{
  if(e.key!=='Tab')return
+ if(dialog===sim&&sim.classList.contains('exam')){
+  const first=sim.querySelector('.close')
+  const last=classroom.querySelector('details').open?classroom.querySelector('a:last-child'):classroom.querySelector('summary')
+  if(e.shiftKey&&document.activeElement===first||!e.shiftKey&&document.activeElement===last){
+   e.preventDefault()
+   ;(e.shiftKey?last:first).focus()
+  }
+  return
+ }
  const buttons=[...dialog.querySelectorAll('button:not(:disabled):not([hidden])')].filter(b=>!b.closest('[hidden]'))
  const first=buttons[0],last=buttons[buttons.length-1]
  if(e.shiftKey&&document.activeElement===first||!e.shiftKey&&document.activeElement===last){

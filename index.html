@@ -114,6 +114,38 @@
 </div>
 </dialog>
 <dialog id="simulation" aria-labelledby="project"><button class="close" aria-label="Close simulation" autofocus>×</button>
+<section id="classroom" hidden>
+<div class="exam-copy">
+<span class="exam-label">AgentEval</span>
+<h2 id="exam-heading">Would you trust the new AI?</h2>
+<p id="intro">Two versions of an AI answered the same questions. Take a look at their answers.</p>
+</div>
+<div class="schoolroom">
+<p id="chalkboard" tabindex="-1"></p>
+<div class="desk">
+<label class="script"><span>Previous AI</span><b></b></label>
+<label class="script"><span>Updated AI</span><b></b></label>
+</div>
+</div>
+<div class="exam-copy">
+<div id="choices" role="group" aria-labelledby="ask">
+<p id="ask">Which answer is correct?</p>
+<div class="exam-row"><button id="previous-choice" aria-label="Previous">Previous</button><button id="updated-choice" aria-label="Updated">Updated</button><button>Both</button></div>
+</div>
+<p id="finding" role="status" hidden></p>
+<div id="exam-actions" class="exam-row" hidden>
+<button class="primary" id="next-paper">Next question →</button>
+<button id="repeat">Replay</button>
+</div>
+<details>
+<summary>How AgentEval works</summary>
+<p>These answers and the six papers in the classroom are examples. AgentEval stores evaluation jobs in PostgreSQL. A limit on how many can run at once keeps the workload manageable. That’s bounded concurrency.</p>
+<p>To spot regressions, AgentEval pairs the same cases across two completed runs. It flags drops in pass rate or average correctness beyond configured thresholds. If the judge, rubric or dataset changes, the comparison is inconclusive.</p>
+<p><b>Measured separately.</b> With a simulated provider and real PostgreSQL, 1,000 jobs averaged 40.40 seconds at a concurrency limit of 1 and 13.07 seconds at 16, across three runs per setting. At most five jobs overlapped. The 3.09× speedup applies to this simulation.</p>
+<p><a href="https://github.com/Prathampthk/AgentEval">Source code ↗</a> · <a href="https://github.com/Prathampthk/AgentEval/blob/main/docs/BENCHMARK_REPORT.md">Benchmark report ↗</a></p>
+</details>
+</div>
+</section>
 <h2 id="project"></h2>
 <button id="lesson" hidden></button>
 <p id="explain"></p>
