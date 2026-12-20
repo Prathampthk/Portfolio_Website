@@ -569,3 +569,34 @@ dialog{overscroll-behavior:contain}
  #library summary:before{top:14px}
 }
 #catalog li:before{content:"";position:absolute;inset:12% 1% 1%;z-index:-1;box-shadow:1px 3px 6px #41251080}
+
+/* Personal closing page */
+.personal p{max-width:37ch;line-height:1.6}
+.personal p+p{margin-top:14px}
+.personal em{color:inherit;font-style:italic}
+#contact>div{min-width:0;max-width:590px}
+#contact h2+p{margin-top:14px;max-width:48ch}
+#contact .song-note{margin-top:12px;font-size:15px}
+#contact .email-note{display:inline-flex;align-items:center;gap:8px;max-width:100%;font-size:clamp(16px,2vw,20px)}
+#contact .note-plane{flex:none;width:24px;height:24px;color:var(--blue)}
+#contact .clocks{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;font-size:13px;min-height:3.3em}
+#contact .clock{gap:5px;flex-wrap:wrap;white-space:normal}
+#contact .clock-time-group{display:inline-flex;align-items:baseline;gap:5px;min-width:8.5ch;white-space:nowrap;flex-wrap:nowrap}
+#contact .clock-time-nepal{min-width:calc(8.5ch + 5px + 66px)}
+#contact .clock-time{display:inline-block;font-variant-numeric:tabular-nums;white-space:nowrap}
+#contact .clock-tomorrow{font-size:.9em;font-style:italic;color:color-mix(in srgb,var(--muted) 85%,var(--bg))}
+#contact .sun{color:#a56b1d}
+#contact .moon{color:#52628b}
+#contact nav{flex-shrink:0;align-self:center;flex-wrap:wrap}
+@media(prefers-reduced-motion:no-preference){
+ #contact .note-plane{transition:transform 300ms ease}
+ #contact .email-note:is(:hover,:focus-visible) .note-plane{transform:translateY(-3px) rotate(8deg)}
+}
+@media(max-width:900px){
+ #contact{align-items:flex-start;flex-direction:column;gap:16px}
+ #contact nav{align-self:flex-start}
+}
+@media(max-width:740px){
+ .personal p{max-width:48ch}
+ #contact .clocks{gap:7px 14px}
+}

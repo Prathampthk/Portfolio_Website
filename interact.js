@@ -222,22 +222,31 @@ trip.onkeydown=e=>{
  visit(current+(e.key==='ArrowRight'?1:-1))
  }
 }
-const sunSvg='<svg class="celestial" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></svg>'
-const moonSvg='<svg class="celestial" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 9.7A5.3 5.3 0 0 1 6.3 3a5.3 5.3 0 1 0 6.7 6.7Z"/></svg>'
+const sunSvg='<svg class="celestial sun" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></svg>'
+const moonSvg='<svg class="celestial moon" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 9.7A5.3 5.3 0 0 1 6.3 3a5.3 5.3 0 1 0 6.7 6.7Z"/></svg>'
 const ktmFmt=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kathmandu',hour:'numeric',minute:'2-digit',hour12:true})
 const chiFmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit',hour12:true})
 const ktmHr=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kathmandu',hour:'numeric',hour12:false})
 const chiHr=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',hour12:false})
 const clocksEl=$('#clocks')
 let clockTimer=0
-function cityTime(label,fmt,hrFmt,now){
- const h=Number(hrFmt.format(now))%24
- return `<span class="clock">${h>=6&&h<=17?sunSvg:moonSvg}${label} ${fmt.format(now)}</span>`
+const localDateOptions={year:'numeric',month:'numeric',day:'numeric'}
+const ktmDate=new Intl.DateTimeFormat('en-US',{...localDateOptions,timeZone:'Asia/Kathmandu'})
+const chiDate=new Intl.DateTimeFormat('en-US',{...localDateOptions,timeZone:'America/Chicago'})
+function calendarDay(formatter,now){
+ const parts=Object.fromEntries(formatter.formatToParts(now).map(({type,value})=>[type,value]))
+ return Date.UTC(Number(parts.year),Number(parts.month)-1,Number(parts.day))/86400000
+}
+function cityTime(label,fmt,hrFmt,now,tomorrow=false){
+ const hour=Number(hrFmt.format(now))%24
+ const icon=hour>=6&&hour<18?sunSvg:moonSvg
+ return `<span class="clock">${icon}<span class="clock-city">${label}</span><span class="clock-time-group${label==='Manigram, Nepal'?' clock-time-nepal':''}"><span class="clock-time">${fmt.format(now)}</span>${label==='Manigram, Nepal'?'<span class="clock-tomorrow">'+(tomorrow?'Tomorrow':'')+'</span>':''}</span></span>`
 }
 function updateClocks(){
  if(!clocksEl)return
  const now=new Date()
- clocksEl.innerHTML=`${cityTime('Manigram',ktmFmt,ktmHr,now)}<span aria-hidden="true">·</span>${cityTime('Nashville',chiFmt,chiHr,now)}`
+ const tomorrow=calendarDay(ktmDate,now)-calendarDay(chiDate,now)===1
+ clocksEl.innerHTML=`${cityTime('Manigram, Nepal',ktmFmt,ktmHr,now,tomorrow)}${cityTime('Nashville, TN',chiFmt,chiHr,now)}`
 }
 function scheduleClocks(){
  clearTimeout(clockTimer)
