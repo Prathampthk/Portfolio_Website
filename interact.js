@@ -729,3 +729,31 @@ for(const dialog of [trip,sim])dialog.addEventListener('keydown',e=>{
  e.preventDefault();(e.shiftKey?last:first).focus()
  }
 })
+
+// Reinstalling Hope switches between the matching illustration and original photograph.
+const hopeMedia=$('.hope-media')
+const hopeToggle=hopeMedia.querySelector('.hope-toggle')
+const hopePhoto=hopeMedia.querySelector('.hope-photo')
+const hopeIllustration=hopeMedia.querySelector('.hope-illustration')
+const hopeCaption=hopeMedia.querySelector('.hope-caption')
+let hopeRequested=false
+let hopeRequest=0
+hopeToggle.addEventListener('click',async()=>{
+ hopeRequested=!hopeRequested
+ const request=++hopeRequest
+ if(hopeRequested){
+  try{
+   hopePhoto.loading='eager'
+   await hopePhoto.decode()
+  }catch{
+   if(request===hopeRequest)hopeRequested=false
+   return
+  }
+ }
+ if(request!==hopeRequest)return
+ hopeMedia.classList.toggle('hope-revealed',hopeRequested)
+ hopePhoto.setAttribute('aria-hidden',String(!hopeRequested))
+ hopeIllustration.setAttribute('aria-hidden',String(hopeRequested))
+ hopeCaption.setAttribute('aria-hidden',String(!hopeRequested))
+ hopeToggle.textContent=hopeRequested?'← Back to illustration':'See the real classroom →'
+})

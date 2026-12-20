@@ -600,3 +600,49 @@ dialog{overscroll-behavior:contain}
  .personal p{max-width:48ch}
  #contact .clocks{gap:7px 14px}
 }
+
+/* Reinstalling Hope: painting and photograph share a stable visual frame. */
+.hope-media{min-width:0}
+.hope-visual{position:relative;aspect-ratio:16/9;isolation:isolate}
+.story .hope-illustration{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+ mix-blend-mode:multiply;opacity:1;
+ mask:linear-gradient(to right,transparent,black 5% 95%,transparent),linear-gradient(transparent,black 5% 95%,transparent);
+ mask-composite:intersect;
+}
+.hope-print{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.985)}
+.story .hope-print img{
+ width:calc(100% - 12px);height:auto;object-fit:contain;
+ padding:5px;background:var(--white);mask:none;mix-blend-mode:normal;
+ box-shadow:0 2px 9px color-mix(in srgb,var(--ink) 9%,transparent);
+}
+.hope-revealed .hope-illustration{opacity:0}
+.hope-revealed .hope-print{opacity:1;transform:scale(1)}
+.story .hope-caption{
+ font:italic 14px/1.45 var(--serif);color:var(--muted);
+ margin:7px 6px 0;visibility:hidden;
+}
+.hope-revealed .hope-caption{visibility:visible}
+.hope-toggle{display:block;min-height:44px;color:var(--blue);font-size:15px;text-align:left;margin:7px 6px 0}
+.hope-toggle:focus-visible{outline-offset:2px}
+/* One reversible timeline controls both layers and the caption. */
+@property --hope-progress{
+ syntax:'<number>';
+ inherits:true;
+ initial-value:0;
+}
+@media(prefers-reduced-motion:no-preference){
+ .hope-media{--hope-progress:0;transition:--hope-progress 800ms cubic-bezier(.42,0,.58,1)}
+ .hope-media.hope-revealed{--hope-progress:1}
+ .story .hope-media .hope-illustration{
+  opacity:clamp(0,calc(1 - var(--hope-progress) * 1.35),1);
+ }
+ .hope-media .hope-print{
+  opacity:clamp(0,calc((var(--hope-progress) - .035) * 1.48),1);
+  transform:scale(calc(.985 + var(--hope-progress) * .015));
+ }
+ .story .hope-media .hope-caption{
+  visibility:visible;
+  opacity:clamp(0,calc((var(--hope-progress) - .64) / .36),1);
+ }
+}
